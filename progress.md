@@ -75,3 +75,7 @@ Implemented clocked state snapshots, bounded settling, live Q and next state, tr
 ## Inspect circuit samples and truth tables in Logic Analyzer
 
 Both signal views use the same bounded event history. Added binary and bus traces, cursor, sample CSV, combinational truth tables, gate expressions and active-edge tables. Fifteen focused checks passed including four circuit and traffic analyzer browser flows plus workspace continuity.
+
+## Map circuit grants and ambulance requests into guarded city traffic
+
+The lab uses an isolated instance of the four-junction network. Registered outputs are sampled once per rising edge at J-01. Verified clearance timing, conflict latching, invalid mappings, ambulance release and split view. Renamed the view toggle to avoid a collision with the Split bus component. All 17 selected checks passed including browser regressions.

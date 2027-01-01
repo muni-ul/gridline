@@ -277,7 +277,7 @@ def motion(groups, js, m):
                 leader = car
 
 
-def step(before: World, events=(), program=REFERENCE, *, automatic=True):
+def step(before: World, events=(), program=REFERENCE, *, automatic=True, control=None):
     tick = before.tick + 1
     m = replace(before.metrics)
     js = list(before.junctions)
@@ -351,7 +351,7 @@ def step(before: World, events=(), program=REFERENCE, *, automatic=True):
             waiting.append(replace(batch, first=batch.first + 1, count=batch.count - 1))
     active = [car for group in groups.values() for car in group]
     for j, i in zip(js, sample(active, js, tick, injections), strict=True):
-        c = evaluate_controller(program, j.c, i, mode)
+        c = (control if control and j.id == 0 else evaluate_controller)(program, j.c, i, mode)
         js[j.id] = replace(j, c=c, inputs=i)
         m.attempts += int(c.raw == "GG" and not j.c.fault)
         m.violations += int(c.lamps == "GG")

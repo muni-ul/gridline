@@ -342,3 +342,18 @@ def test_scope(page):
     click(page, "Circuit signals")
     click(page, "Back to editor")
     expect(page.locator(".cycle-time")).to_contain_text("Cycle 1")
+
+
+def test_road_lab(page):
+    click(page, "Circuit Studio")
+    option(page, "Examples", "Traffic sequencer")
+    expect(page.locator(".road-info")).to_contain_text("NS R")
+    click(page, "Step")
+    expect(page.locator(".road-info")).to_contain_text("NS G")
+    click(page, "Edit")
+    expect(page.locator(".attributes")).to_be_visible()
+    click(page, "Split view")
+    option(page, "Examples", "Emergency selector")
+    click(page, "Amb W")
+    click(page, "Step")
+    expect(page.locator(".io-read")).to_contain_text("Priority EW 1")

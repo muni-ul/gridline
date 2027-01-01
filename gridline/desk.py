@@ -8,9 +8,11 @@ from pathlib import Path
 
 from nicegui import ui
 
+from . import environment
 from .circuit import Design, Engine, word
 from .examples import EXAMPLES, adder
 from .parts import KINDS, memory, ports
+from .plant import MAPS, Plant
 from .schematic import color, draw, glyph, height, pins, route
 from .scope import component_table, truth, waveform
 from .widgets import button, el, html, icon, menu, popup
@@ -25,8 +27,10 @@ def bar(name):
 class Desk:
     def __init__(self, dash):
         self.dash = dash
+        self.show_scene = True
         self.d = adder()
         self.engine = Engine(self.d)
+        self.plant = Plant(self.engine)
         self.past, self.future = [], []
         self.selected = {"U4"}
         self.wire = self.source = self.drag = None
@@ -59,6 +63,14 @@ class Desk:
                     "download",
                 )
                 button("Clear", lambda: self.replace(Design()), "trash-2", "text-btn")
+                self.env_menu = menu(
+                    "Environment",
+                    {s: s for s in MAPS},
+                    self.d.scene,
+                    self.choose_scene,
+                    "building-2",
+                )
+                self.split_btn = button("Split view", self.split, "expand")
                 self.extra()
             with el("lab-grid") as self.grid:
                 with el("panel library"):
@@ -95,6 +107,7 @@ class Desk:
                         )
                     self.status = html("", "lab-status")
                 self.right = el("panel attributes")
+                environment.setup(self)
                 with el("panel lab-bottom"):
                     with bar("scope-tools"):
                         html(icon("activity") + "Logic analyzer", "", "h2")
@@ -157,9 +170,26 @@ class Desk:
     def advance(self, count):
         prev = self.engine.values
         for _ in range(count):
-            self.engine.half()
+            self.plant.advance()
         self.changed = {k for k, v in self.engine.values.items() if v != prev.get(k)}
         self.render()
+
+    def choose_scene(self, name):
+        self.remember()
+        self.d.scene = name
+        self.show_scene = name != "Bench"
+        self.rebuild()
+
+    def split(self):
+        self.show_scene = not self.show_scene
+        environment.layout(self)
+        self.render()
+
+    def trigger(self, key):
+        self.plant.trigger(key)
+        self.plant.sync()
+        self.render()
+        ui.notify(key + " queued", timeout=900)
 
     def extra(self):
         button("Guide", self.guide, "circle-question-mark", "text-btn")
@@ -284,6 +314,7 @@ class Desk:
             if pin.split(".")[0] in self.selected
         )
         self.issues.content = "<br>".join(escape(t) for t in e.issues[:12])
+        environment.update(self)
         self.bottom()
         self.changed.clear()
 
@@ -304,6 +335,7 @@ class Desk:
         if record:
             self.remember()
         self.d = d
+        self.show_scene = True
         self.selected = set()
         self.fit()
         self.rebuild()
@@ -314,6 +346,8 @@ class Desk:
             self.rate(self.d.hz)
         self.wire = self.source = self.drag = None
         self.engine = Engine(self.d)
+        self.plant = Plant(self.engine)
+        environment.layout(self)
         self.inspect()
         self.render()
 
@@ -593,6 +627,7 @@ class Desk:
         button(("Unpin " if pin in self.d.probes else "Probe ") + pin, toggle_probe, "activity")
 
     def properties(self, k, p):
+        environment.mapping(self, k, p)
         button(
             "State table" if memory(p) else "Pin table",
             lambda: popup(

@@ -57,3 +57,17 @@
 .trace-view .scope svg{height:40px}
 .trace-view .lab-info{margin-top:12px}
 @media(max-width:750px){.scope>div{grid-template-columns:90px 74px 1fr;gap:4px;font-size:10px;overflow-wrap:anywhere}.scope svg text{font-size:14px}}
+
+.lab-grid.divided{grid-template-columns:minmax(0,1.3fr) minmax(360px,1fr)}
+.divided .attributes,.divided .library{display:none}
+.lab-grid .env{display:flex;flex-direction:column;min-width:0}
+.stage{flex:1;min-height:150px;position:relative;background:#0b121e;overflow:hidden}
+.live-network{width:100%;aspect-ratio:1600/1080;background:url('/assets/district.png') center/100% 100%;position:absolute;top:50%;transform:translateY(-50%)}
+.live-network svg{width:100%;height:100%}
+.road-info{position:absolute;bottom:7px;left:10px;background:#081324ef;padding:6px 9px;border-radius:6px;font:12px var(--mono)}
+.env-actions{padding:10px 12px}
+.env-actions button{font-size:12px;padding:0 8px}
+.io-read{padding:0 14px 14px;display:flex;flex-wrap:wrap;gap:6px 12px;font:12px var(--mono);color:#aac2df}
+.io-read div{flex-basis:100%;color:var(--amber)}
+.io-read b{color:var(--green)}
+@media(max-width:830px){.lab-grid.divided{display:flex;flex-direction:column}.divided .drawing,.divided .env{min-height:410px}}

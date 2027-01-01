@@ -126,7 +126,7 @@ def draw(view):
         border = "#66a9ff" if sel else "#3a506c"
         if key + ".Q" in view.changed:
             border = HIGH
-        label = escape((p.label or p.kind)[:16])
+        label = escape((p.label or p.channel or p.kind)[:16])
         out.append(
             f'<g data-part="{key}" transform="translate({p.x} {p.y}) rotate({90 * p.turn})"><rect x="-54" y="{-h / 2}" width="108" height="{h}" rx="10" fill="{"#193053" if sel else "#152131"}" stroke="{border}"/><text y="{-h / 2 - 10}" fill="{"#89beff" if sel else "#bdcde1"}">{label}</text>{symbol(p, v)}'
         )
