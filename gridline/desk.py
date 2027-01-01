@@ -9,6 +9,7 @@ from pathlib import Path
 from nicegui import ui
 
 from . import environment
+from .challenge_panel import Coach
 from .circuit import Design, Engine, word
 from .examples import EXAMPLES, adder
 from .parts import KINDS, memory, ports
@@ -27,6 +28,7 @@ def bar(name):
 class Desk:
     def __init__(self, dash):
         self.dash = dash
+        self.coach = Coach(self)
         self.show_scene = True
         self.d = adder()
         self.engine = Engine(self.d)
@@ -72,6 +74,8 @@ class Desk:
                 )
                 self.split_btn = button("Split view", self.split, "expand")
                 self.extra()
+            self.coach.area = bar("challenge")
+            self.coach.draw()
             with el("lab-grid") as self.grid:
                 with el("panel library"):
                     html(icon("circuit-board") + "Components", "", "h2")
@@ -191,6 +195,7 @@ class Desk:
         ui.notify(key + " queued", timeout=900)
 
     def extra(self):
+        button("Challenges", self.coach.choose, "cpu", "challenge-btn")
         button("Guide", self.guide, "circle-question-mark", "text-btn")
 
     def guide(self):
@@ -340,6 +345,7 @@ class Desk:
         self.rebuild()
 
     def rebuild(self):
+        self.coach.invalidate()
         self.pause()
         if self.d.hz in (0.25, 0.5, 1, 2, 4, 8, 10):
             self.rate(self.d.hz)

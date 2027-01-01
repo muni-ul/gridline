@@ -83,3 +83,7 @@ The lab uses an isolated instance of the four-junction network. Registered outpu
 ## Drive a parking garage, lift and railway with editable circuits
 
 Implemented physical limits, pulse-based capacity accounting, four-floor request storage, priority dispatch and crossing protection. The width checker caught a one-bit comparator wired to a two-bit floor word. Fixed the example and verified all 21 focused checks. Eight additional checks passed after the menu and garage animation review.
+
+## Grade seven circuit challenges against simulated reference behavior
+
+Verified all starter, solution and disconnected variants, including a T flip-flop decade, decoder tree, seven-segment gate network and machinery trials. Fixed initial challenge panel ordering discovered during browser testing. All 16 focused checks passed, including the live multiplexer walkthrough.

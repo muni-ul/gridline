@@ -371,3 +371,19 @@ def test_machines(page):
         click(page, "Step")
         expect(page.locator(".io-read")).to_contain_text(status)
         expect(page.locator(".plant-art")).to_be_visible()
+
+
+def test_challenge(page):
+    click(page, "Circuit Studio")
+    click(page, "Challenges")
+    click(page, "Gate multiplexer")
+    click(page, "Check design")
+    expect(page.locator(".grade")).to_contain_text("FAIL")
+    click(page, "Worked example")
+    expect(page.locator(".lab-status")).to_contain_text("Circuit valid")
+    click(page, "Check design")
+    expect(page.locator(".grade")).to_contain_text("8 vectors passed")
+    click(page, "Try live")
+    click(page, "Next vector")
+    click(page, "End challenge")
+    expect(page.locator(".challenge")).not_to_be_visible()
