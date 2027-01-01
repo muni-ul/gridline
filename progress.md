@@ -51,3 +51,7 @@
 - Added the 100-vehicle scenario and continued active interpolation at the current fraction of the clock cycle when changing selection or playback speed. Profiled the live overlay and the engine separately. See docs/verification.md for load, timing, memory samples and scope.
 - Ran `python -m pytest -q --tb=short --durations=5` with Icarus Verilog on PATH. All 63 cases passed in 94.10 s, including eight Chromium cases. A previous run filled the Studio form before the reference reload completed. The test now waits for the visible confirmation and checks the draft table before saving. Ruff check, format check and pip check passed.
 - Captured the four workspaces from the running app and reviewed desktop and phone layouts. Checked local Markdown links, parsed both profile logs and verified 20 pairs in each benchmark export. Added the timed demo script and linked the engineering evidence from the README. Launch locally with VS Code or Python. No static hosting step is needed.
+
+## Guard paused time and junction selection across workspaces
+
+Audited the loopback NiceGUI shell, per-tab session, immutable network steps and analyzer. Baseline 899624a. Added a workspace regression before introducing a second clock. Ruff, pip check and python -m pytest -q passed with 64 cases including nine Chromium checks.

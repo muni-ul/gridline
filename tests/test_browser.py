@@ -239,3 +239,16 @@ def test_compare(page, tmp_path):
         click(page, "CSV")
     download.value.save_as(tmp_path / "data.csv")
     assert "trace_hash" in (tmp_path / "data.csv").read_text(encoding="utf-8")
+
+
+def test_workspace_continuity(page):
+    click(page, "Reset")
+    click(page, "Select junction J-03")
+    click(page, "Step")
+    for workspace in ("FSM Studio", "Logic Analyzer", "City"):
+        click(page, workspace)
+        expect(btn(page, workspace)).to_have_attribute("aria-current", "page")
+        expect(page.get_by_label("Simulation clock")).to_have_text("00:00:01")
+    expect(page.get_by_label("Controller J-03")).to_be_visible()
+    click(page, "Step")
+    expect(page.get_by_label("Simulation clock")).to_have_text("00:00:02")
