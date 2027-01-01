@@ -94,6 +94,7 @@ export type World = {
   preset: Preset
   junctions: Junction[]
   vehicles: Vehicle[]
+  exited?: Vehicle[]
   pending: Vehicle[]
   metrics: Metrics
   nextId: number

@@ -4,6 +4,7 @@ export default defineConfig({
   testDir: './e2e',
   workers: 1,
   use: {
+    launchOptions: { args: ['--font-render-hinting=none'] },
     baseURL: 'http://127.0.0.1:4173',
     viewport: { width: 1440, height: 900 },
     trace: 'retain-on-failure',
