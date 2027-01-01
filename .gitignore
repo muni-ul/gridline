@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+*.local
+.env*
+.DS_Store
+Gridline_Project_Specification*
