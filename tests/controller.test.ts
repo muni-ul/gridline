@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { evaluateController, initialController, reference } from '../src/engine/controllers'
+import example from '../docs/examples/controller.json'
+import {
+  validateController,
+  evaluateController,
+  initialController,
+  reference,
+} from '../src/engine/controllers'
 import type { Inputs } from '../src/engine/types'
 
 const empty: Inputs = {
@@ -156,5 +162,137 @@ describe('Moore controller and safety interlock', () => {
       state = evaluateController(reference, state, { ...empty, tick, clear: false })
     expect(state.fault).toMatchObject({ reason: 'Occupancy timeout', tick: 8 })
     expect(state.lamps).toEqual({ ns: 'R', ew: 'R' })
+  })
+})
+
+describe('T14 validated controller programs', () => {
+  it('the documented example holds NS for two more seconds under equal demand', () => {
+    const def = example as typeof reference
+    expect(validateController(def).valid).toBe(true)
+    const demand = { ...waiting, ns: 1 }
+    const sequence = (controller: typeof reference) => {
+      let state = initialController(controller, 'adaptive')
+      return Array.from({ length: 9 }, (_, index) => {
+        state = evaluateController(controller, state, { ...demand, tick: index + 1 })
+        return state.phase
+      })
+    }
+    expect(sequence(reference)).toEqual([0, 0, 0, 0, 0, 0, 1, 1, 2])
+    expect(sequence(def)).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 1])
+  })
+
+  it('round-trips the reference without executable code', () => {
+    expect(validateController(JSON.parse(JSON.stringify(reference)))).toEqual({
+      valid: true,
+      errors: [],
+    })
+  })
+
+  it('rejects malformed JSON data and missing or unsafe resets', () => {
+    const bad = { ...reference, states: [null, {}, 42, {}, null, {}] }
+    for (const data of [
+      null,
+      {},
+      bad,
+      { ...reference, reset: 'S0' },
+      { ...reference, min: 5 },
+      { ...reference, fixed: 4 },
+      { ...reference, max: 61 },
+      { ...reference, red: 0 },
+      { ...reference, yellow: 1.25 },
+    ]) {
+      expect(validateController(data).valid).toBe(false)
+    }
+    expect(initialController({ ...reference, red: 0 }, 'adaptive').fault).toBeTruthy()
+  })
+
+  it.each([
+    { id: 'S4' },
+    { bits: '110' },
+    { bits: '011' },
+    { name: '   ' },
+    { outputs: { ns: 'G', ew: 'G' } },
+    { outputs: { ns: 'G', ew: 'Y' } },
+    { rules: [] },
+    { rules: [{ when: 'demand', to: 'S4' }] },
+    { rules: [{ when: 'demand', to: 'S0' }] },
+    {
+      rules: [
+        { when: 'demand', to: 'S1' },
+        { when: ' demand ', to: 'S0' },
+      ],
+    },
+    {
+      rules: [
+        { when: 'true', to: 'S0' },
+        { when: 'demand', to: 'S1' },
+      ],
+    },
+    { rules: [{ when: 'elapsed; reset()', to: 'S1' }] },
+    { rules: [{ when: 'counter()', to: 'S1' }] },
+    { rules: [{ when: 'elapsed > 4 || (clear', to: 'S1' }] },
+    { rules: [{ when: 'elapsed == -1', to: 'S1' }] },
+    { rules: [{ when: 'demand || '.repeat(100) + 'clear', to: 'S1' }] },
+  ])('anchors an invalid edit to its row %#', (patch) => {
+    const draft = structuredClone(reference)
+    Object.assign(draft.states[0], patch)
+    const validation = validateController(draft)
+    expect(validation.valid).toBe(false)
+    expect(validation.errors.some((error) => error.index === 0)).toBe(true)
+    expect(validateController(reference).valid).toBe(true)
+  })
+
+  it('accepts alternate IDs, encodings, clearance reset and timings', () => {
+    const edited = structuredClone(reference)
+    edited.states[3].id = 'EastWest'
+    edited.states[2].rules[0].to = 'EastWest'
+    edited.states[3].bits = '000'
+    edited.states[0].bits = '011'
+    edited.reset = 'S2'
+    edited.red = 2
+    expect(validateController(edited).valid).toBe(true)
+    const start = initialController(edited, 'adaptive')
+    expect(start).toMatchObject({ phase: 2, d: '010' })
+    const held = evaluateController(edited, start, empty)
+    expect(held).toMatchObject({ phase: 2, d: '000' })
+    expect(evaluateController(edited, held, empty)).toMatchObject({
+      phase: 3,
+      q: '000',
+      lamps: { ns: 'R', ew: 'G' },
+    })
+  })
+
+  it('rejects even a valid-looking predicate that truncates yellow', () => {
+    const edited = structuredClone(reference)
+    edited.states[1].rules[0].when = 'elapsed >= 1'
+    expect(validateController(edited).valid).toBe(false)
+  })
+
+  it('uses first-match priority and holds the safety bounds over edits', () => {
+    const edited = structuredClone(reference)
+    edited.states[0].rules = [
+      { when: '(elapsed < 8 && !emergency) || !clear', to: 'S0' },
+      { when: 'demand && elapsed >= min && opposing != 0', to: 'S1' },
+    ]
+    const state = { ...initialController(edited, 'adaptive'), phase: 0, elapsed: 5 }
+    expect(evaluateController(edited, state, waiting).phase).toBe(0)
+    expect(evaluateController(edited, state, { ...waiting, ewEmergency: true }).phase).toBe(1)
+    expect(
+      evaluateController(edited, { ...state, elapsed: 11 }, { ...waiting, clear: false }).phase,
+    ).toBe(1)
+    expect(evaluateController(edited, { ...state, elapsed: 7 }, waiting).phase).toBe(1)
+    expect(evaluateController(reference, { ...state, elapsed: 7 }, waiting).phase).toBe(0)
+    edited.states[0].rules.reverse()
+    expect(evaluateController(edited, state, waiting).phase).toBe(1)
+    expect(evaluateController(edited, { ...state, elapsed: 3 }, waiting).phase).toBe(0)
+    expect(evaluateController(edited, { ...state, mode: 'fixed' }, waiting).phase).toBe(0)
+  })
+
+  it('distinguishes a combinational request from the registered yellow handoff', () => {
+    const input = { ...empty, ewEmergency: true }
+    const green = evaluateController(reference, initialController(reference, 'adaptive'), input)
+    expect(green).toMatchObject({ moore: false, mealy: true, lamps: { ns: 'G', ew: 'R' } })
+    const yellow = evaluateController(reference, { ...green, elapsed: 5 }, input)
+    expect(yellow).toMatchObject({ moore: true, mealy: true, lamps: { ns: 'Y', ew: 'R' } })
   })
 })

@@ -30,7 +30,12 @@ import { Dialog, Select } from './controls'
 import { advance, accumulate, clock, enqueue, label, liveStart, presets, restart } from './session'
 
 import { chapter, chapters, demoEvents } from './demo'
-const navigation = [{ name: 'City', icon: Building2 }] as const
+import { Studio } from '../views/Studio'
+import { GitFork } from 'lucide-react'
+const navigation = [
+  { name: 'City', icon: Building2 },
+  { name: 'FSM Studio', icon: GitFork },
+] as const
 type Page = (typeof navigation)[number]['name']
 type Panel = 'log' | 'help' | 'fault' | 'metrics' | null
 const directions = { N: 'North', S: 'South', E: 'East', W: 'West' }
@@ -84,6 +89,7 @@ export function App() {
       setAutoStep(true)
     }
     if (currentChapter === 3 && tick === 45) setSpeed(2)
+    if (tick === 101) setPage('FSM Studio')
     if (tick >= 125) {
       setRunning(false)
       setGuide(false)
@@ -351,6 +357,20 @@ export function App() {
           <Trace trace={trace} selected={selected} />
           <Events log={log} showAll={() => show('log')} />
         </main>
+      )}
+      {page === 'FSM Studio' && (
+        <Studio
+          world={world}
+          active={definition}
+          selected={selected}
+          onSelect={onSelect}
+          apply={(d) => {
+            if (guide) stopDemo()
+            setRunning(false)
+            remainder.current = 0
+            setSession(restart(world.preset, mode, d))
+          }}
+        />
       )}
       {dialog === 'help' && (
         <Dialog title="Quick guide" onClose={() => show(null)}>

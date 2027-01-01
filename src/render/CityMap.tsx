@@ -70,7 +70,9 @@ export function CityMap({ world, selected, onSelect, compact, progress }: Props)
     let raf = 0,
       previous = -1
     const frame = () => {
-      const fraction = Math.min(1, Math.max(0, progress?.() ?? 1))
+      const elapsed = Math.min(1, Math.max(0, progress?.() ?? 1))
+      // The clock can wrap before React commits the next snapshot. Finish this path once.
+      const fraction = elapsed < previous ? 1 : elapsed
       if (fraction !== previous) {
         ctx.resetTransform()
         ctx.clearRect(0, 0, el.width, el.height)
