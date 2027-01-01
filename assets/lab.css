@@ -46,3 +46,14 @@
 .lab-tools{row-gap:8px}
 .lab .attributes{scrollbar-width:thin}
 .lab .prediction{overflow-wrap:anywhere}
+
+.scope{overflow:auto;max-height:260px;margin-top:8px}
+.scope>div{display:grid;grid-template-columns:170px 132px 1fr;gap:10px;align-items:center;font:12px var(--mono);border-bottom:1px solid #202d40;color:#cdd9ed}
+.scope svg{width:100%;height:26px;background:repeating-linear-gradient(90deg,#233146 0 1px,transparent 1px 4.16667%)}
+.scope svg text{font:11px var(--mono)}
+.scope-tools h2,.trace-view h2{margin-right:auto}
+.trace-view{margin-top:18px;padding:20px}
+.trace-view .scope{max-height:58vh}
+.trace-view .scope svg{height:40px}
+.trace-view .lab-info{margin-top:12px}
+@media(max-width:750px){.scope>div{grid-template-columns:90px 74px 1fr;gap:4px;font-size:10px;overflow-wrap:anywhere}.scope svg text{font-size:14px}}

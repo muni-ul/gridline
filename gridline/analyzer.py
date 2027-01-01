@@ -129,6 +129,11 @@ class Analyzer:
                     self.choose,
                 )
                 with el("actions"):
+                    button(
+                        "Circuit signals",
+                        lambda: dash.show("Logic Analyzer", True),
+                        "circuit-board",
+                    )
                     menu("Channels", GROUPS, self.group, partial(self.option, "group"))
                     menu(
                         "Time window",

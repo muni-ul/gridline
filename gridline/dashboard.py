@@ -11,6 +11,7 @@ from .compare import Compare
 from .controller import reference
 from .desk import Desk
 from .network import DIRECTIONS, NODES, PRESETS, stats
+from .scope import inspect_trace
 from .session import CHAPTERS, Session, chapter
 from .studio import Studio
 from .widgets import (
@@ -103,10 +104,11 @@ class Dashboard:
             self.auto_steps = 0
             self.refresh()
 
-    def show(self, page):
+    def show(self, page, circuit=False):
         self.page = page
-        self.toolbar.visible = page != "Circuit Studio"
-        if page == "Circuit Studio":
+        self.toolbar.visible = page != "Circuit Studio" and not circuit
+        if page == "Circuit Studio" or circuit:
+            self.desk.running = False
             self.running = self.s.demo = False
             self.auto_steps = 0
         else:
@@ -126,7 +128,10 @@ class Dashboard:
             elif page == "FSM Studio":
                 Studio(self)
             elif page == "Logic Analyzer":
-                Analyzer(self)
+                if circuit:
+                    inspect_trace(self)
+                else:
+                    Analyzer(self)
             elif page == "Compare":
                 Compare(self)
         self.refresh()

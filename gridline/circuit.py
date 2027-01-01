@@ -54,7 +54,7 @@ class Design:
             d = cls(**raw)
             if (
                 type(d.hz) not in (int, float)
-                or not 0.1 <= d.hz <= 10
+                or d.hz not in (0.25, 0.5, 1, 2, 4, 8, 10)
                 or d.scene
                 not in ("Bench", "Intersection", "Priority", "Garage", "Elevator", "Railway")
             ):

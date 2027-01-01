@@ -71,3 +71,7 @@ Chromium verified library drag, zoomed terminal hit tests, manual switching, gro
 ## Simulate synchronous storage, latches and triggered probes
 
 Implemented clocked state snapshots, bounded settling, live Q and next state, trigger and modulus properties and a decade counter. Twelve circuit, library and browser tests passed including simultaneous capture, both edges, clock controls and probe edits.
+
+## Inspect circuit samples and truth tables in Logic Analyzer
+
+Both signal views use the same bounded event history. Added binary and bus traces, cursor, sample CSV, combinational truth tables, gate expressions and active-edge tables. Fifteen focused checks passed including four circuit and traffic analyzer browser flows plus workspace continuity.

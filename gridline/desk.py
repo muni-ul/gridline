@@ -12,6 +12,7 @@ from .circuit import Design, Engine, word
 from .examples import EXAMPLES, adder
 from .parts import KINDS, memory, ports
 from .schematic import color, draw, glyph, height, pins, route
+from .scope import component_table, truth, waveform
 from .widgets import button, el, html, icon, menu, popup
 
 FILE = Path(os.getenv("GRIDLINE_HOME", Path.home() / ".gridline")) / "circuit.json"
@@ -94,7 +95,22 @@ class Desk:
                         )
                     self.status = html("", "lab-status")
                 self.right = el("panel attributes")
-                self.lower = el("panel lab-bottom")
+                with el("panel lab-bottom"):
+                    with bar("scope-tools"):
+                        html(icon("activity") + "Logic analyzer", "", "h2")
+                        button(
+                            "Truth table",
+                            lambda: popup("Circuit truth table", truth(self.d)),
+                            "list-tree",
+                            "text-btn",
+                        )
+                        button(
+                            "Inspect signals",
+                            lambda: self.dash.show("Logic Analyzer", True),
+                            "expand",
+                            "text-btn",
+                        )
+                    self.trace = html("", "scope")
             ui.keyboard(on_key=self.key, ignore=["input", "textarea", "select"])
             self.inspect()
             self.render()
@@ -107,6 +123,7 @@ class Desk:
             "Clock rate", {n: f"{n} Hz" for n in (0.25, 0.5, 1, 2, 4, 8, 10)}, 1, self.speed
         )
         self.time = html("", "cycle-time")
+        self.rate(self.d.hz)
 
     def speed(self, hz):
         self.d.hz = hz
@@ -271,16 +288,7 @@ class Desk:
         self.changed.clear()
 
     def bottom(self):
-        self.lower.clear()
-        with self.lower:
-            html(icon("activity") + "Signal monitor", "", "h2")
-            html(
-                "".join(
-                    f'<span>{k}　<b style="color:{color(self.engine.values.get(k))}">{word(self.engine.values.get(k))}</b></span>'
-                    for k in self.d.probes
-                ),
-                "lab-row",
-            )
+        self.trace.content = waveform(self.engine)
 
     def remember(self, before=None):
         self.past = (self.past + [before or deepcopy(self.d)])[-60:]
@@ -585,6 +593,14 @@ class Desk:
         button(("Unpin " if pin in self.d.probes else "Probe ") + pin, toggle_probe, "activity")
 
     def properties(self, k, p):
+        button(
+            "State table" if memory(p) else "Pin table",
+            lambda: popup(
+                p.kind + " · " + ("Active transition" if memory(p) else "Function"),
+                component_table(p),
+            ),
+            "book-open",
+        )
         if memory(p) and not p.kind.endswith("latch"):
             menu(
                 "Trigger",

@@ -325,3 +325,20 @@ def test_cycle(page):
     click(page, "Pause")
     click(page, "Reset circuit")
     expect(page.locator(".cycle-time")).to_contain_text("Cycle 0")
+
+
+def test_scope(page):
+    click(page, "Circuit Studio")
+    option(page, "Examples", "Decade counter")
+    expect(page.locator(".scope")).to_contain_text("U4.Q")
+    click(page, "Step")
+    click(page, "Inspect signals")
+    expect(page.locator(".trace-view")).to_contain_text("Cycle 1")
+    with page.expect_download() as file:
+        click(page, "Export samples")
+    assert file.value.suggested_filename == "signals.csv"
+    click(page, "Traffic signals")
+    expect(page.locator(".recorder")).to_be_visible()
+    click(page, "Circuit signals")
+    click(page, "Back to editor")
+    expect(page.locator(".cycle-time")).to_contain_text("Cycle 1")
