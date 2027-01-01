@@ -8,7 +8,7 @@ import time
 from playwright.sync_api import expect, sync_playwright
 
 
-def measure(url, seconds):
+def measure(url, seconds, scenario):
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         page = browser.new_page(viewport={"width": 1440, "height": 900})
@@ -16,7 +16,7 @@ def measure(url, seconds):
         clock = page.get_by_label("Simulation clock")
         expect(clock).not_to_have_text("00:00:28", timeout=12000)
         page.get_by_role("button", name="Scenario", exact=True).click()
-        page.locator(".q-menu").get_by_text("Rush hour", exact=True).click()
+        page.locator(".q-menu").get_by_text(scenario, exact=True).click()
         page.get_by_role("button", name="4×", exact=True).click()
         cdp = page.context.new_cdp_session(page)
         cdp.send("Performance.enable")
@@ -84,5 +84,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--url", default="http://127.0.0.1:8080")
     parser.add_argument("--seconds", type=int, default=600)
+    parser.add_argument("--scenario", default="Rush hour")
     args = parser.parse_args()
-    measure(args.url, args.seconds)
+    measure(args.url, args.seconds, args.scenario)

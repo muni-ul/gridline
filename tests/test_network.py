@@ -19,8 +19,11 @@ def test_replay_and_immutability():
 
 
 @pytest.mark.parametrize("mode", ["fixed", "adaptive"])
-def test_seeded_replay_safety(mode):
-    w = reset("rush", 22, mode)
+@pytest.mark.parametrize("preset", ["rush", "stress"])
+def test_seeded_replay_safety(mode, preset):
+    w = reset(preset, 22, mode)
+    if preset == "stress":
+        assert len(w.vehicles) == w.metrics.queued == 100
     for tick in range(1, 601):
         w, _ = step(w, [Event(tick, "arrival", 0, "W", 32)] if tick % 150 == 0 else [])
         m = w.metrics
@@ -40,7 +43,9 @@ def test_seeded_replay_safety(mode):
                             assert w.junctions[g.id].c.lamps[v.route.axis] == "G"
                         assert occupied.setdefault(g.id, v.route.axis) == v.route.axis
         assert not m.violations and not any(j.c.fault for j in w.junctions)
-    assert m.completed and m.peak and m.arrivals > m.admitted
+    assert m.completed and m.peak
+    if preset == "rush":
+        assert m.arrivals > m.admitted
 
 
 def test_manual_wait():

@@ -1,0 +1,12 @@
+{"seconds": 0.11, "clock": "00:00:00", "rendered": 10, "nodes": 1083, "js_heap_bytes": 4850440, "documents": 3}
+{"draws": 464, "mean_fps": 57.9, "median_ms": 16.8, "p95_ms": 30.6}
+{"seconds": 71.37, "clock": "00:04:45", "rendered": 53, "nodes": 1800, "js_heap_bytes": 5189048, "documents": 3}
+{"seconds": 131.51, "clock": "00:08:46", "rendered": 65, "nodes": 2004, "js_heap_bytes": 5379960, "documents": 3}
+{"seconds": 191.74, "clock": "00:12:47", "rendered": 70, "nodes": 2106, "js_heap_bytes": 5329416, "documents": 3}
+{"seconds": 251.91, "clock": "00:16:47", "rendered": 64, "nodes": 2038, "js_heap_bytes": 5076424, "documents": 3}
+{"seconds": 312.07, "clock": "00:20:48", "rendered": 68, "nodes": 2055, "js_heap_bytes": 5077204, "documents": 3}
+{"seconds": 372.21, "clock": "00:24:49", "rendered": 71, "nodes": 2123, "js_heap_bytes": 5132312, "documents": 3}
+{"seconds": 432.42, "clock": "00:28:49", "rendered": 66, "nodes": 2021, "js_heap_bytes": 5088840, "documents": 3}
+{"seconds": 492.57, "clock": "00:32:50", "rendered": 68, "nodes": 2055, "js_heap_bytes": 5097392, "documents": 3}
+{"seconds": 552.72, "clock": "00:36:51", "rendered": 68, "nodes": 2089, "js_heap_bytes": 5245972, "documents": 3}
+{"seconds": 600.13, "clock": "00:40:00", "rendered": 75, "nodes": 2174, "js_heap_bytes": 5106956, "documents": 3}

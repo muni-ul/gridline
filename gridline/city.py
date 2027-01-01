@@ -377,7 +377,7 @@ def sprites():
     return "".join(result) + "</defs>"
 
 
-def traffic(world, selected=0, duration=0):
+def traffic(world, selected=0, duration=0, fraction=0):
     """Interpolate only the eleven positions already recorded by the solver."""
     out = [
         f'<svg class="traffic" viewBox="{VIEW}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">',
@@ -408,7 +408,7 @@ def traffic(world, selected=0, duration=0):
         style = ""
         if duration and len(v.path) == 11 and v.pos != v.path[0]:
             path = ";".join(f"--p{k}:{p - 11:.2f}px" for k, p in enumerate(v.path))
-            style = f' style="{path};animation:drive {duration:.4f}s linear both"'
+            style = f' style="{path};animation:drive {duration:.4f}s linear {-duration * fraction:.4f}s both"'
         add(
             f'<g class="car" transform="translate({v.pos - 11:.2f} 0)"{style}><use href="#car{sprite}"/>'
         )

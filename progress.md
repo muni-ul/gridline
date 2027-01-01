@@ -45,3 +45,9 @@
 
 - Added a validated SystemVerilog download and Python-generated self-checking bench in FSM Studio. Documented interface and limitations in docs/hardware.md.
 - `python -m pytest -q -m "not browser"` passed 53 cases with Icarus Verilog on PATH. The default design passed 220 edges and a remapped design with alternative reset, timers and ordered predicates passed 236. The Studio browser case verified the archive download. An invalid five-second test fixture was rejected as designed and changed to seven. Ruff passed.
+
+## Python · Portfolio release and high-load verification
+
+- Added the 100-vehicle scenario and continued active interpolation at the current fraction of the clock cycle when changing selection or playback speed. Profiled the live overlay and the engine separately. See docs/verification.md for load, timing, memory samples and scope.
+- Ran `python -m pytest -q --tb=short --durations=5` with Icarus Verilog on PATH. All 63 cases passed in 94.10 s, including eight Chromium cases. A previous run filled the Studio form before the reference reload completed. The test now waits for the visible confirmation and checks the draft table before saving. Ruff check, format check and pip check passed.
+- Captured the four workspaces from the running app and reviewed desktop and phone layouts. Checked local Markdown links, parsed both profile logs and verified 20 pairs in each benchmark export. Added the timed demo script and linked the engineering evidence from the README. Launch locally with VS Code or Python. No static hosting step is needed.

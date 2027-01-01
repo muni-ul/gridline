@@ -338,9 +338,12 @@ class Dashboard:
             w = s.world
             j = w.junctions[self.selected]
             tag = f'<span class="tag">{label(j.id)}</span>'
-            key = (id(w), j.id, self.running)
+            key = (w.tick, id(w), j.id, self.running, self.speed)
             if key != last[0]:
-                self.layer.content = traffic(w, j.id, 1 / self.speed if self.running else 0)
+                fraction = self.s.clock.remainder / 2_000_000_000
+                self.layer.content = traffic(
+                    w, j.id, 1 / self.speed if self.running else 0, fraction
+                )
                 last[0] = key
             for k, site in enumerate(sites):
                 site.props(f'aria-pressed="{str(self.selected == k).lower()}"')

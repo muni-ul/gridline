@@ -47,6 +47,7 @@ def test_artwork_and_motion_are_data_driven():
     assert len(animations) == sum(v.path[0] != v.pos for v in s.world.vehicles + s.world.exited)
     assert all(a.attrib["style"].count("--p") == 11 for a in animations)
     assert "animation:drive" not in traffic(s.world)
+    assert "linear -0.1250s both" in traffic(s.world, 1, 0.5, 0.25)
 
 
 def test_save_load_roundtrip(tmp_path):

@@ -17,6 +17,7 @@ PRESETS = {
     "fault": "Safety fault",
     "burst": "Traffic bursts",
     "empty": "Empty roads",
+    "stress": "100 vehicles",
 }
 DIRECTIONS = {"N": "North", "E": "East", "S": "South", "W": "West"}
 
@@ -47,6 +48,8 @@ def arrivals(preset, seed, tick):
         return ()
     rng = stream(seed, tick)
     ns, ew = (0.1, 0.1) if preset == "burst" else (0.11, 0.22 if preset == "rush" else 0.11)
+    if preset == "stress" and tick <= 40:
+        ns = ew = 0.35
     events = []
     for i in range(2):
         for d, j, rate in (("N", i, ns), ("S", 2 + i, ns), ("W", 2 * i, ew), ("E", 2 * i + 1, ew)):
@@ -192,7 +195,15 @@ def reset(preset="mixed", seed=24, mode="adaptive", program=REFERENCE):
         raise ValueError("Unknown configuration")
     rng = stream(seed, 0)
     cars = []
-    if preset != "empty":
+    if preset == "stress":
+        # Begin with 56 east/west and 44 north/south vehicles, clear of all gates.
+        for route in LANES:
+            counts = (6, 8) if route.axis else (4, 7)
+            for g, count in zip(route.gates, counts, strict=True):
+                for k in range(count):
+                    pos = g.line - k * GAP
+                    cars.append(Car(len(cars) + 1, route, 0, pos=pos, speed=0, path=(pos,) * 11))
+    elif preset != "empty":
         for route in LANES:
             for g in route.gates:
                 if next(rng) < 0.23:
