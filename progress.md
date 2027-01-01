@@ -59,3 +59,7 @@ Audited the loopback NiceGUI shell, per-tab session, immutable network steps and
 ## Compile typed pin graphs and propagate unknown signals
 
 Added a rendering-independent engine with validated JSON, explicit unknown words, graph ordering and diagnostics. Three engine cases including a reverse-ordered 121-part chain plus the Chromium workspace regression passed. Ruff passed.
+
+## Implement gates, routing, arithmetic and display decoding
+
+Exercised binary gates, adder inputs, comparator pairs, all select and data combinations through 8-way multiplexing, decoders, encoders and bus round trips. Seven checks passed across the graph, library and Chromium workspace regression.
