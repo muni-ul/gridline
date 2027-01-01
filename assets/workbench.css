@@ -84,3 +84,24 @@ body.body--dark,.q-page-container {background:var(--bg);color:#eef3ff;font:14px/
 .scene .city-site,.scene .city-site:active:not(:disabled){translate:-110% -205%;transform:none}
 @media(max-width:940px){.scene .city-site,.scene .city-site:active:not(:disabled){translate:-90% -155%}}
 @media(max-width:540px){.scene .city-site,.scene .city-site:active:not(:disabled){translate:-100% -157%}}
+
+.analyzer .recorder{padding:6px 22px 18px}
+.analyzer .recorder header{padding:0;margin-bottom:14px}
+.readout{display:grid;grid-template-columns:repeat(6,1fr);border-block:1px solid var(--border);padding:12px 0;gap:12px}
+.readout span{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
+.readout b{font:500 14px var(--mono);color:#e6eeff}
+.analyzer-plot{--indent:152px;padding:12px 12px 0 0}
+.analyzer-plot .track{grid-template-columns:calc(var(--indent) - 36px) 36px 1fr;height:clamp(29px,3.8vh,42px);border-bottom:1px solid #1b2633}
+.analyzer-plot .axis{margin-bottom:12px}
+.analyzer-plot .track svg{height:20px}
+.analyzer-plot .track b{text-align:center;width:23px;padding:3px 0;background:#1e2b3d;border-radius:4px}
+.wave-grid{position:relative}
+.cursor-space{position:absolute;left:var(--indent);inset-block:0;right:0;border-right:1px solid var(--border);background:linear-gradient(90deg,#7995bb2b 1px,transparent 1px) left/8.33333% 100%}
+.cursor-space>div{position:absolute;top:0;height:100%;border-left:1px solid #95bdff}
+.cursor-space>div:before{content:'';position:absolute;left:-5px;border:5px solid transparent;border-top-color:#95bdff}
+.scrub{display:flex;align-items:center;gap:18px;margin-top:16px}
+.scrub button{flex:none}
+.backward svg{transform:rotate(180deg)}
+.analyzer p{margin-top:12px;color:var(--muted)}
+@media(max-width:900px){.readout{grid-template-columns:repeat(3,1fr)}.readout span{display:grid;gap:4px}}
+@media(max-width:540px){.analyzer .recorder{padding:6px 12px 12px}.analyzer-plot{--indent:104px}.analyzer-plot .track{grid-template-columns:78px 26px 1fr;font-size:10px}.recorder header h2{font-size:13px}.recorder header h2 svg{display:none}.recorder header button{font-size:11px;padding:0 7px}}

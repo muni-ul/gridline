@@ -5,6 +5,7 @@ from time import perf_counter_ns
 
 from nicegui import ui
 
+from .analyzer import Analyzer
 from .city import project, traffic
 from .controller import reference
 from .network import DIRECTIONS, NODES, PRESETS, stats
@@ -26,7 +27,7 @@ from .widgets import (
 )
 
 MODES = {"adaptive": "Adaptive", "fixed": "Fixed timer"}
-VIEWS = {"City": "building-2", "FSM Studio": "git-fork"}
+VIEWS = {"City": "building-2", "FSM Studio": "git-fork", "Logic Analyzer": "activity"}
 
 
 class Dashboard:
@@ -105,6 +106,8 @@ class Dashboard:
                 self.city()
             elif page == "FSM Studio":
                 Studio(self)
+            elif page == "Logic Analyzer":
+                Analyzer(self)
         self.refresh()
 
     def refresh(self):
@@ -301,6 +304,12 @@ class Dashboard:
             with el("panel trace", "section") as trace:
                 with el("", "header"):
                     trace_heading = html("", "", "h2")
+                    button(
+                        "Expand",
+                        partial(self.show, "Logic Analyzer"),
+                        "arrow-up-right",
+                        "text-btn reverse",
+                    )
                 plot = html("", "trace-plot")
             with el("panel events", "section"):
                 with el("", "header"):

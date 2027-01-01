@@ -191,3 +191,25 @@ def test_interpolation(page):
     else:
         pytest.fail("Vehicle did not advance between clock edges")
     expect(page.get_by_label("Simulation clock")).to_have_text("00:00:01")
+
+
+def test_analyzer(page, tmp_path):
+    click(page, "Pause")
+    click(page, "Expand")
+    expect(page.locator(".readout")).to_contain_text("Q")
+    click(page, "Previous sample")
+    expect(page.locator(".recorder")).to_contain_text("Inspecting history")
+    with page.expect_download() as downloaded:
+        click(page, "Export CSV")
+    path = tmp_path / "trace.csv"
+    downloaded.value.save_as(path)
+    click(page, "Import CSV")
+    page.locator("input[type=file]").set_input_files(path)
+    expect(page.locator(".recorder")).to_contain_text("Imported")
+    click(page, "Return to live")
+    option(page, "Intersection", "J-03")
+    expect(page.locator(".recorder h2")).to_contain_text("J-03")
+    option(page, "Channels", "Raw & effective")
+    expect(page.locator(".recorder")).to_contain_text("RAW_EW_G")
+    click(page, "Reset")
+    expect(page.locator(".readout")).to_contain_text("00:00:00")

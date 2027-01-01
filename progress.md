@@ -30,3 +30,8 @@
 - Replaced the former frontend and toolchain after 48 Python checks passed. This includes six Chromium cases for interaction, three layouts, valid and invalid editor changes and real between-edge displacement. The initial input test exposed a pressed-state label offset. The motion test exposed inconsistent SVG animation startup on repeated navigation. Native CSS now uses every sampled position and has a reduced-motion fallback.
 - Added the NiceGUI entry point, Python session clock, studio and circuit, static artwork generator, animated overlay, controls, local profile script, VS Code launch settings and Python CI. Ruff and dependency checks passed. Setup is in README.md. No external data or credentials are required.
 - Next, expand the trace preview into a full analyzer and add paired measurement reports.
+
+## Python · Logic analyzer
+
+- ENG-02 and trace CSV in `gridline/analyzer.py`. Added register, priority, raw/effective lamp and guard channels. The keyboard-accessible cursor follows or inspects any retained edge. Imported files are limited to one contiguous junction trace and never change the active world.
+- `python -m pytest -q` passed 50 tests including seven Chromium cases, CSV round trips, malformed data and conflicting raw outputs. Ruff passed. Next, compare controllers on shared traces.
