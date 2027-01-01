@@ -95,3 +95,7 @@ Completed the ten-stage Circuit Studio expansion. Reviewed desktop and narrow la
 ## Prepare isolated Gridline sessions for a free Render web service
 
 Added the Render Blueprint, health route, explicit asset list, browser ownership checks and temporary per-page online saves. Local disk persistence remains available in desktop mode. Reused 8,794 bytes of vehicle definitions per overlay update, reduced reconnect history, limited idle playback and queued benchmark work. The Render schema validated. Hosted pytest passed 98 cases including 18 browser checks, followed by the separate middleware policy test and two desktop save checks. Ruff and pip check passed. Visually reviewed the hosted app at 1440 × 900. See docs/render.md for initial setup and the public URL checklist.
+
+## Align Render and Ubuntu with the supported Python 3.14 patch
+
+The Ubuntu 26.04 runner lacked the original desktop patch release. Verified Python 3.14.11 for Linux x64 against the runner manifest and synchronized the two configuration files. Verified both v6 action tags and revalidated render.yaml against the Render schema. Application and dependency files are unchanged.

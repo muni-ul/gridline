@@ -10,6 +10,6 @@ services:
     autoDeployTrigger: checksPass
     envVars:
       - key: PYTHON_VERSION
-        value: "3.14.2"
+        value: "3.14.11"
       - key: PYTHONUNBUFFERED
         value: "1"
