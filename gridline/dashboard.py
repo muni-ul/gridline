@@ -9,6 +9,7 @@ from .analyzer import Analyzer
 from .city import project, traffic
 from .compare import Compare
 from .controller import reference
+from .desk import Desk
 from .network import DIRECTIONS, NODES, PRESETS, stats
 from .session import CHAPTERS, Session, chapter
 from .studio import Studio
@@ -30,6 +31,7 @@ from .widgets import (
 MODES = {"adaptive": "Adaptive", "fixed": "Fixed timer"}
 VIEWS = {
     "City": "building-2",
+    "Circuit Studio": "circuit-board",
     "FSM Studio": "git-fork",
     "Logic Analyzer": "activity",
     "Compare": "git-compare-arrows",
@@ -63,7 +65,8 @@ class Dashboard:
                 with el("tools"):
                     self.tour = button("Guided demo", self.demo, "circle-play", "tour")
                     button("", self.help, "circle-question-mark", "icon help", "Quick guide")
-            with el("toolbar"):
+            self.desk = Desk(self)
+            with el("toolbar") as self.toolbar:
                 with el("playback"):
                     self.run_button = button("", self.toggle, classes="primary run")
                     button(
@@ -100,6 +103,12 @@ class Dashboard:
 
     def show(self, page):
         self.page = page
+        self.toolbar.visible = page != "Circuit Studio"
+        if page == "Circuit Studio":
+            self.running = self.s.demo = False
+            self.auto_steps = 0
+        else:
+            self.desk.running = False
         for name, btn in self.nav.items():
             if name == page:
                 btn.props("aria-current=page")
@@ -110,6 +119,8 @@ class Dashboard:
         with self.area:
             if page == "City":
                 self.city()
+            elif page == "Circuit Studio":
+                self.desk.show()
             elif page == "FSM Studio":
                 Studio(self)
             elif page == "Logic Analyzer":

@@ -63,3 +63,7 @@ Added a rendering-independent engine with validated JSON, explicit unknown words
 ## Implement gates, routing, arithmetic and display decoding
 
 Exercised binary gates, adder inputs, comparator pairs, all select and data combinations through 8-way multiplexing, decoders, encoders and bus round trips. Seven checks passed across the graph, library and Chromium workspace regression.
+
+## Add Circuit Studio with editable schematics and portable designs
+
+Chromium verified library drag, zoomed terminal hit tests, manual switching, grouped duplication, rotation, keyboard deletion, undo and redo, local storage and downloaded JSON reimport. Graph and workspace regressions passed alongside the editor test (five checks). Reviewed the full adder and a disconnected inverter at 1440 × 900.

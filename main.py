@@ -12,7 +12,7 @@ app.add_static_files("/assets", ASSETS)
 
 @ui.page("/")
 def dashboard():
-    for file in ("base", "studio", "workbench"):
+    for file in ("base", "studio", "workbench", "lab"):
         ui.add_head_html(f'<link rel="stylesheet" href="/assets/{file}.css">')
     Dashboard()
 
