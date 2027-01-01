@@ -5,7 +5,7 @@ import re
 from collections import defaultdict, deque
 from dataclasses import asdict, dataclass, field
 
-from .parts import compute, memory, ports, validate
+from .parts import compute, memory, ports, successor, validate
 
 
 @dataclass
@@ -101,6 +101,7 @@ class Engine:
         self.cycle = self.level = 0
         self.state = {}
         self.next = {}
+        self.clocks = {}
         self.values = {}
         self.history = deque(maxlen=512)
         self.compile()
@@ -163,7 +164,7 @@ class Engine:
             for pin in ports(self.design.nodes[k])[0]
         }
 
-    def settle(self):
+    def propagate(self):
         self.issues = self.errors.copy()
         self.values = dict.fromkeys(self.outs)
         for k in self.order:
@@ -179,3 +180,49 @@ class Engine:
         for t in self.ins:
             self.values[t] = self.values.get(self.drivers.get(t))
         return self.values
+
+    def settle(self):
+        """Resolve combinational paths, then commit each clock domain atomically."""
+        for _ in range(2 * len(self.state) + 3):
+            self.propagate()
+            updates = {}
+            for k, q in self.state.items():
+                p = self.design.nodes[k]
+                i = self.inputs(k)
+                future = successor(p, i, q)
+                self.next[k] = future
+                if p.kind.endswith("latch"):
+                    updates[k] = future
+                else:
+                    last = self.clocks.get(k, i["CLK"])
+                    now = i["CLK"]
+                    self.clocks[k] = now
+                    if now is None or last is None:
+                        updates[k] = None
+                    elif (last, now) == ((0, 1) if p.edge == "rise" else (1, 0)):
+                        updates[k] = future
+            if all(self.state[k] == v for k, v in updates.items()):
+                break
+            self.state.update(updates)
+        else:
+            for k in self.state:
+                self.state[k] = None
+            self.propagate()
+            self.issues.append("Unstable clock or latch feedback")
+        self.capture()
+        return self.values
+
+    def capture(self):
+        frame = (self.cycle, self.level, dict(self.values))
+        if not self.history or self.history[-1] != frame:
+            self.history.append(frame)
+
+    def half(self):
+        self.level ^= 1
+        if self.level:
+            self.cycle += 1
+        self.settle()
+
+    def step(self):
+        for _ in range(2):
+            self.half()

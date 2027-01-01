@@ -308,3 +308,20 @@ def test_schematic(page, tmp_path):
     click(page, "Import")
     page.locator("input[type=file]").set_input_files(path)
     expect(title).to_contain_text("1 wires")
+
+
+def test_cycle(page):
+    click(page, "Circuit Studio")
+    option(page, "Examples", "Decade counter")
+    expect(page.locator(".lab-status")).to_contain_text("Circuit valid")
+    click(page, "Step")
+    expect(page.locator(".cycle-time")).to_contain_text("Cycle 1")
+    hit(page, "part", "U4")
+    expect(page.locator(".prediction")).to_contain_text("0001")
+    click(page, "Unpin U4.Q")
+    click(page, "Probe U4.Q")
+    click(page, "Run")
+    expect(page.locator(".cycle-time")).to_contain_text("Cycle 2")
+    click(page, "Pause")
+    click(page, "Reset circuit")
+    expect(page.locator(".cycle-time")).to_contain_text("Cycle 0")

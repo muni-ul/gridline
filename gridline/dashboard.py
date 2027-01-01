@@ -96,6 +96,8 @@ class Dashboard:
         self.last = perf_counter_ns()
 
     def hide(self):
+        if self.page == "Circuit Studio":
+            self.desk.pause()
         if self.running or self.auto_steps:
             self.running = False
             self.auto_steps = 0
@@ -164,6 +166,9 @@ class Dashboard:
         now = perf_counter_ns()
         elapsed = now - self.last
         self.last = now
+        if self.page == "Circuit Studio":
+            self.desk.pulse(elapsed)
+            return
         if self.auto_steps and now >= self.resume:
             self.s.advance()
             self.auto_steps -= 1

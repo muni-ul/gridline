@@ -1,7 +1,20 @@
 """Port definitions and word-level functions for the schematic library."""
 
 KINDS = {
-    "Sources": ["Switch", "Button", "HIGH", "LOW", "Bus", "Sensor"],
+    "Sequential": [
+        "D FF",
+        "JK FF",
+        "T FF",
+        "SR FF",
+        "D latch",
+        "SR latch",
+        "Register",
+        "Shift",
+        "Counter",
+        "Mod-N",
+        "Up/down",
+    ],
+    "Sources": ["Clock", "Switch", "Button", "HIGH", "LOW", "Bus", "Sensor"],
     "Logic": ["AND", "OR", "NOT", "NAND", "NOR", "XOR", "XNOR"],
     "Routing": [
         "Mux2",
@@ -35,6 +48,22 @@ def validate(p):
         or not 1 <= p.width <= 16
         or not 0 <= p.value < 1 << p.width
         or p.turn not in range(4)
+        or (
+            p.kind
+            in (
+                "D FF",
+                "JK FF",
+                "T FF",
+                "SR FF",
+                "SR latch",
+                "D latch",
+                "Switch",
+                "Button",
+                "Clock",
+            )
+            and p.width != 1
+        )
+        or (p.kind == "Mod-N" and p.modulus > 1 << p.width)
         or not 2 <= p.modulus <= 65536
     ):
         raise ValueError
@@ -48,12 +77,26 @@ SEGMENTS = (126, 48, 109, 121, 51, 91, 95, 112, 127, 123, 119, 31, 78, 61, 79, 7
 
 
 def memory(p):
-    return False
+    return p.kind in KINDS["Sequential"]
 
 
 def ports(p):
     k, w = p.kind, p.width
     out = {"Y": w}
+    if memory(p):
+        if k == "SR latch":
+            return {"S": 1, "R": 1}, {"Q": 1}
+        data = {
+            "D FF": {"D": 1},
+            "D latch": {"D": 1},
+            "Register": {"D": w},
+            "Shift": {"D": 1},
+            "JK FF": {"J": 1, "K": 1},
+            "SR FF": {"S": 1, "R": 1},
+            "T FF": {"T": 1},
+            "Up/down": {"DOWN": 1},
+        }.get(k, {})
+        return {**data, "EN": 1, "RST": 1, **({} if k == "D latch" else {"CLK": 1})}, {"Q": w}
     if k in KINDS["Sources"]:
         return {}, out
     if k in KINDS["Outputs"]:
@@ -86,6 +129,10 @@ def ports(p):
 
 def compute(p, i, q, clock, sensors):
     k = p.kind
+    if memory(p):
+        return {"Q": q}
+    if k == "Clock":
+        return {"Y": clock}
     mask = (1 << p.width) - 1
     if k in KINDS["Sources"]:
         return {"Y": {"Sensor": sensors.get(p.channel), "HIGH": mask, "LOW": 0}.get(k, p.value)}
@@ -123,3 +170,36 @@ def compute(p, i, q, clock, sensors):
         if k in result
         else mask ^ result[{"NAND": "AND", "NOR": "OR", "XNOR": "XOR"}[k]]
     }
+
+
+def successor(p, i, q):
+    """Predict the stored word on the next active edge (or transparent level)."""
+    k = p.kind
+    if k == "SR latch":
+        if None in i.values() or i["S"] and i["R"]:
+            return None
+        return 1 if i["S"] else 0 if i["R"] else q
+    if i["RST"] == 1:
+        return 0
+    if i["RST"] is None or i["EN"] is None:
+        return None
+    if not i["EN"]:
+        return q
+    if any(v is None for name, v in i.items() if name != "CLK"):
+        return None
+    if k in ("D FF", "D latch", "Register"):
+        return i["D"]
+    if k in ("JK FF", "SR FF"):
+        a, b = (i["J"], i["K"]) if k == "JK FF" else (i["S"], i["R"])
+        if a and b:
+            return None if k == "SR FF" or q is None else 1 - q
+        return 1 if a else 0 if b else q
+    if q is None:
+        return None
+    if k == "T FF":
+        return q ^ i["T"]
+    if k == "Shift":
+        return (q * 2 + i["D"]) % (1 << p.width)
+    return (q + (-1 if k == "Up/down" and i["DOWN"] else 1)) % (
+        p.modulus if k == "Mod-N" else 1 << p.width
+    )

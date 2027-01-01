@@ -10,7 +10,7 @@ from nicegui import ui
 
 from .circuit import Design, Engine, word
 from .examples import EXAMPLES, adder
-from .parts import KINDS
+from .parts import KINDS, memory, ports
 from .schematic import color, draw, glyph, height, pins, route
 from .widgets import button, el, html, icon, menu, popup
 
@@ -100,7 +100,49 @@ class Desk:
             self.render()
 
     def controls(self):
-        html(icon("circuit-board") + "Circuit Studio", "", "h2")
+        self.run_btn = button("Run", self.toggle, "play", "primary")
+        button("Step", self.step, "skip-forward")
+        button("", self.rebuild, "rotate-ccw", "icon", "Reset circuit")
+        self.rate = menu(
+            "Clock rate", {n: f"{n} Hz" for n in (0.25, 0.5, 1, 2, 4, 8, 10)}, 1, self.speed
+        )
+        self.time = html("", "cycle-time")
+
+    def speed(self, hz):
+        self.d.hz = hz
+        self.elapsed = 0
+
+    def pause(self):
+        self.running = False
+        self.run_btn.content = icon("play") + "Run"
+
+    def toggle(self):
+        if self.running:
+            self.pause()
+        else:
+            self.elapsed = 0
+            self.running = True
+            self.run_btn.content = icon("pause") + "Pause"
+
+    def pulse(self, ns):
+        if not self.running:
+            return
+        self.elapsed += ns * self.d.hz * 2
+        count = int(self.elapsed // 1e9)
+        if count:
+            self.elapsed %= 1e9
+            self.advance(min(count, 20))
+
+    def step(self):
+        self.pause()
+        self.advance(2)
+
+    def advance(self, count):
+        prev = self.engine.values
+        for _ in range(count):
+            self.engine.half()
+        self.changed = {k for k, v in self.engine.values.items() if v != prev.get(k)}
+        self.render()
 
     def extra(self):
         button("Guide", self.guide, "circle-question-mark", "text-btn")
@@ -199,6 +241,13 @@ class Desk:
     def render(self):
         self.paint()
         e = self.engine
+        self.time.content = f"Cycle {e.cycle} · CLK {e.level}"
+        self.time.props('aria-label="Circuit clock"')
+        self.prediction.content = "".join(
+            f"Q {word(e.state[k], self.d.nodes[k].width)} → {word(e.next[k], self.d.nodes[k].width)} next"
+            for k in self.selected
+            if k in e.next
+        )
         self.title.content = (
             f"{icon('workflow')}{len(self.d.nodes)} parts · {len(self.d.wires)} wires"
         )
@@ -252,7 +301,9 @@ class Desk:
         self.rebuild()
 
     def rebuild(self):
-        self.running = False
+        self.pause()
+        if self.d.hz in (0.25, 0.5, 1, 2, 4, 8, 10):
+            self.rate(self.d.hz)
         self.wire = self.source = self.drag = None
         self.engine = Engine(self.d)
         self.inspect()
@@ -273,7 +324,11 @@ class Desk:
         if not point:
             while any(abs(x - p.x) < 125 and abs(y - p.y) < 90 for p in self.d.nodes.values()):
                 x += 160
-        w = 4 if kind in ("Bus", "Join", "Split") else 1
+        w = (
+            4
+            if kind in ("Bus", "Join", "Split", "Register", "Shift", "Counter", "Mod-N", "Up/down")
+            else 1
+        )
         key = self.d.add(kind, self.coord(x), self.coord(y), width=w)
         self.selected = {key}
         if not point:
@@ -439,6 +494,8 @@ class Desk:
         setattr(p, field, value)
         if field == "width":
             p.value %= 1 << p.width
+            if p.kind == "Mod-N":
+                p.modulus = min(p.modulus, 1 << p.width)
         self.rebuild()
 
     def inspect(self):
@@ -448,6 +505,7 @@ class Desk:
             if self.wire is not None:
                 a, b = self.d.wires[self.wire]
                 html(f"{a} → {b}", "lab-info")
+                self.probe(a)
                 button("Delete wire", self.remove, "trash-2")
             elif self.selected:
                 with bar("edit-tools"):
@@ -479,6 +537,13 @@ class Desk:
 
                         button("Set word", change)
                     if p.kind not in (
+                        "D FF",
+                        "T FF",
+                        "SR FF",
+                        "JK FF",
+                        "D latch",
+                        "SR latch",
+                        "Clock",
                         "LED",
                         "Traffic light",
                         "Seven segment",
@@ -502,11 +567,41 @@ class Desk:
                     "Select a component to edit it. Connect an output circle to an input circle.",
                     "lab-info",
                 )
+            self.prediction = html("", "prediction")
             self.readout = html("", "pin-list")
             self.issues = html("", "lab-info warnings")
 
+    def probe(self, pin):
+        def toggle_probe():
+            if pin in self.d.probes:
+                self.d.probes.remove(pin)
+            elif len(self.d.probes) < 32:
+                self.d.probes.append(pin)
+            else:
+                return ui.notify("Up to 32 probes")
+            self.inspect()
+            self.render()
+
+        button(("Unpin " if pin in self.d.probes else "Probe ") + pin, toggle_probe, "activity")
+
     def properties(self, k, p):
-        pass
+        if memory(p) and not p.kind.endswith("latch"):
+            menu(
+                "Trigger",
+                {"rise": "Rising edge", "fall": "Falling edge"},
+                p.edge,
+                partial(self.property, k, "edge"),
+            )
+        if p.kind == "Mod-N":
+            n = ui.number("Modulus", value=p.modulus, min=2, max=1 << p.width, precision=0).props(
+                "dense outlined"
+            )
+            button(
+                "Set modulus",
+                lambda: self.property(k, "modulus", max(2, min(1 << p.width, int(n.value or 2)))),
+            )
+        for pin in ports(p)[1] or ports(p)[0]:
+            self.probe(k + "." + pin)
 
     def key(self, e):
         if not e.action.keydown or self.dash.page != "Circuit Studio":

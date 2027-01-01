@@ -67,3 +67,7 @@ Exercised binary gates, adder inputs, comparator pairs, all select and data comb
 ## Add Circuit Studio with editable schematics and portable designs
 
 Chromium verified library drag, zoomed terminal hit tests, manual switching, grouped duplication, rotation, keyboard deletion, undo and redo, local storage and downloaded JSON reimport. Graph and workspace regressions passed alongside the editor test (five checks). Reviewed the full adder and a disconnected inverter at 1440 × 900.
+
+## Simulate synchronous storage, latches and triggered probes
+
+Implemented clocked state snapshots, bounded settling, live Q and next state, trigger and modulus properties and a decade counter. Twelve circuit, library and browser tests passed including simultaneous capture, both edges, clock controls and probe edits.
