@@ -35,3 +35,8 @@
 
 - ENG-02 and trace CSV in `gridline/analyzer.py`. Added register, priority, raw/effective lamp and guard channels. The keyboard-accessible cursor follows or inspects any retained edge. Imported files are limited to one contiguous junction trace and never change the active world.
 - `python -m pytest -q` passed 50 tests including seven Chromium cases, CSV round trips, malformed data and conflicting raw outputs. Ruff passed. Next, compare controllers on shared traces.
+
+## Python · Paired benchmarks
+
+- Compare runs fixed and adaptive modes on identical arrivals. Added shared-trace checks, per-seed results, final maps and CSV/JSON exports. Reproduced 20 pairs with `python -m gridline.benchmark` in docs/benchmarks.md. Seed 11 improved mixed throughput by six but lost 14 trips under rush demand.
+- 58 tests passed, followed by eight focused experiment and browser checks after mobile table adjustments. Ruff passed. A timed Chromium walkthrough completed in 88.2 s at simulation tick 125. Next, verify hardware export and publish the demo guide.

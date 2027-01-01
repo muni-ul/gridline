@@ -213,3 +213,22 @@ def test_analyzer(page, tmp_path):
     expect(page.locator(".recorder")).to_contain_text("RAW_EW_G")
     click(page, "Reset")
     expect(page.locator(".readout")).to_contain_text("00:00:00")
+
+
+def test_compare(page, tmp_path):
+    click(page, "Pause")
+    click(page, "Compare")
+    expect(page.locator(".comparison-table")).to_contain_text("250", timeout=20000)
+    expect(page.locator(".comparison-table")).to_contain_text("256")
+    expect(page.locator(".mini .traffic")).to_have_count(2)
+    option(page, "Demand", "Rush hour")
+    option(page, "Seed", "All 5 seeds")
+    option(page, "Horizon", "60 s")
+    click(page, "Run comparison")
+    expect(page.locator(".report-status")).to_contain_text("5 paired runs", timeout=25000)
+    page.locator(".result-tabs").get_by_text("Seed 55").click()
+    expect(page.locator(".protocol")).to_contain_text("Seed 55")
+    with page.expect_download() as download:
+        click(page, "CSV")
+    download.value.save_as(tmp_path / "data.csv")
+    assert "trace_hash" in (tmp_path / "data.csv").read_text(encoding="utf-8")

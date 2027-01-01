@@ -7,6 +7,7 @@ from nicegui import ui
 
 from .analyzer import Analyzer
 from .city import project, traffic
+from .compare import Compare
 from .controller import reference
 from .network import DIRECTIONS, NODES, PRESETS, stats
 from .session import CHAPTERS, Session, chapter
@@ -27,7 +28,12 @@ from .widgets import (
 )
 
 MODES = {"adaptive": "Adaptive", "fixed": "Fixed timer"}
-VIEWS = {"City": "building-2", "FSM Studio": "git-fork", "Logic Analyzer": "activity"}
+VIEWS = {
+    "City": "building-2",
+    "FSM Studio": "git-fork",
+    "Logic Analyzer": "activity",
+    "Compare": "git-compare-arrows",
+}
 
 
 class Dashboard:
@@ -108,6 +114,8 @@ class Dashboard:
                 Studio(self)
             elif page == "Logic Analyzer":
                 Analyzer(self)
+            elif page == "Compare":
+                Compare(self)
         self.refresh()
 
     def refresh(self):
@@ -173,6 +181,8 @@ class Dashboard:
             self.resume = now + 3_000_000_000
         if t == 45:
             self.speed = 2
+        if t == 75:
+            self.show("Compare")
         if t == 101:
             self.show("FSM Studio")
         if t >= 125:
