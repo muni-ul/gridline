@@ -10,6 +10,7 @@ from pathlib import Path
 from nicegui import ui
 
 from .controller import reference, validate_controller
+from .hdl import archive
 from .network import NODES
 from .widgets import bits, button, el, html, icon, label, menu, node, popup
 
@@ -79,6 +80,7 @@ class Studio:
                     button("Load", self.load, "folder-open")
                     button("Import", self.upload, "upload")
                     self.export_btn = button("JSON", self.export, "download")
+                    self.hdl_btn = button("HDL", self.hdl, "square-terminal")
                     self.apply_btn = button("Apply controller", self.apply, "check", "primary")
             self.status = html("", "studio-info").props("role=status")
             with el("studio-layout"):
@@ -152,6 +154,9 @@ class Studio:
             ).props('accept=".json"')
 
         popup("Import controller", form)
+
+    def hdl(self):
+        ui.download.content(archive(self.draft), "gridline-hdl.zip", "application/zip")
 
     def export(self):
         if not validate_controller(self.draft):
@@ -314,7 +319,7 @@ class Studio:
             or ("Unapplied edits. " if self.draft != self.dash.s.definition else "")
             + "Apply resets the network, clock and measurements."
         )
-        for btn in (self.save_btn, self.apply_btn, self.export_btn):
+        for btn in (self.save_btn, self.apply_btn, self.export_btn, self.hdl_btn):
             if errors:
                 btn.props("disabled")
             else:

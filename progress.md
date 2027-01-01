@@ -40,3 +40,8 @@
 
 - Compare runs fixed and adaptive modes on identical arrivals. Added shared-trace checks, per-seed results, final maps and CSV/JSON exports. Reproduced 20 pairs with `python -m gridline.benchmark` in docs/benchmarks.md. Seed 11 improved mixed throughput by six but lost 14 trips under rush demand.
 - 58 tests passed, followed by eight focused experiment and browser checks after mobile table adjustments. Ruff passed. A timed Chromium walkthrough completed in 88.2 s at simulation tick 125. Next, verify hardware export and publish the demo guide.
+
+## Python · Controller hardware export
+
+- Added a validated SystemVerilog download and Python-generated self-checking bench in FSM Studio. Documented interface and limitations in docs/hardware.md.
+- `python -m pytest -q -m "not browser"` passed 53 cases with Icarus Verilog on PATH. The default design passed 220 edges and a remapped design with alternative reset, timers and ordered predicates passed 236. The Studio browser case verified the archive download. An invalid five-second test fixture was rejected as designed and changed to seven. Ruff passed.

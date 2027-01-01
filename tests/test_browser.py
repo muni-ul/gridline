@@ -166,6 +166,9 @@ def test_studio(page):
     click(page, "Reference")
     click(page, "Load")
     expect(page.get_by_label("Phase name", exact=True)).to_have_value("North test")
+    with page.expect_download() as download:
+        click(page, "HDL")
+    assert download.value.suggested_filename == "gridline-hdl.zip"
     click(page, "Apply controller")
     click(page, "City")
     click(page, "Step")
