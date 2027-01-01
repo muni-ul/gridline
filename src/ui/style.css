@@ -1183,3 +1183,56 @@ dialog::backdrop {
     border-top: 1px solid #334258;
   }
 }
+
+.tour {
+  background: #192c47;
+  border: 1px solid #2e507d;
+  color: #91c3ff;
+}
+.guide {
+  margin-bottom: var(--gap);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  color: #a5cbff;
+  background: #112643;
+  border: 1px solid #2e568e;
+  border-radius: 9px;
+  font-size: 13px;
+}
+.guide span {
+  color: #d3e5ff;
+  line-height: 1.45;
+}
+.guide strong {
+  white-space: nowrap;
+}
+.guide button {
+  margin-left: auto;
+  color: #b5d4ff;
+}
+.guide ~ .workspace {
+  height: max(714px, calc(100dvh - 218px));
+}
+@media (max-width: 940px) {
+  .guide {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+    padding: 9px 12px;
+  }
+  .guide > svg {
+    display: none;
+  }
+  .guide button {
+    height: 24px;
+    grid-area: 1/2;
+  }
+  .guide span {
+    grid-column: span 2;
+  }
+  .guide ~ .workspace {
+    height: auto;
+  }
+}

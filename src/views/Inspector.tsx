@@ -167,7 +167,13 @@ export function Inspector({
       </div>
       <div className="reason">
         <Radio size={16} />
-        <span>{j.detector !== 'normal' ? 'Degraded · NS stuck ' + j.detector : c.reason}</span>
+        <span>
+          {j.detector !== 'normal'
+            ? 'Degraded · NS stuck ' + j.detector
+            : c.reason === 'Zone clear'
+              ? 'Clearance complete'
+              : c.reason}
+        </span>
         <ChevronRight />
         <span>Zone {i.clear ? 'clear' : 'busy'}</span>
       </div>

@@ -11,8 +11,8 @@ import type {
 import { reference } from '../engine/controllers'
 import { reset, step } from '../engine/network'
 
-export const size: 1 | 2 = 1
-export const seed = 11
+export const size: 1 | 2 = 2
+export const seed = 24
 export const label = (id: number) => 'J-' + String(id + 1).padStart(2, '0')
 export const clock = (tick: number) =>
   [Math.floor(tick / 3600), Math.floor(tick / 60) % 60, tick % 60]

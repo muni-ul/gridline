@@ -54,3 +54,21 @@ for (const [width, height] of [
     await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible()
   })
 }
+
+test('T13 · all crossings drive the inspector and trace at the same tick', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Pause' }).click()
+  const time = await page.getByLabel('Simulation clock').textContent()
+  for (const id of ['J-02', 'J-03', 'J-04', 'J-01']) {
+    const site = page.getByRole('button', { name: 'Select junction ' + id })
+    await site.click()
+    await expect(site).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByLabel('Controller ' + id)).toBeVisible()
+    await expect(page.getByLabel('Live trace ' + id)).toBeVisible()
+    await expect(page.getByLabel('Simulation clock')).toHaveText(time!)
+  }
+  await page.getByRole('button', { name: 'Guided demo' }).click()
+  await expect(page.getByText(/Follow J-01/)).toBeVisible()
+  await page.getByRole('button', { name: 'Reset' }).click()
+  await expect(page.getByText(/Follow J-01/)).toHaveCount(0)
+})

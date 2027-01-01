@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   Ambulance,
   BookOpen,
+  CirclePlay,
+  X,
   Building2,
   CarFront,
   CheckCheck,
@@ -27,6 +29,7 @@ import { Trace, Events, Entry } from '../views/Trace'
 import { Dialog, Select } from './controls'
 import { advance, accumulate, clock, enqueue, label, liveStart, presets, restart } from './session'
 
+import { chapter, chapters, demoEvents } from './demo'
 const navigation = [{ name: 'City', icon: Building2 }] as const
 type Page = (typeof navigation)[number]['name']
 type Panel = 'log' | 'help' | 'fault' | 'metrics' | null
@@ -50,6 +53,66 @@ export function App() {
     j = world.junctions[selected]
   const mode = pending.findLast((e) => e.kind === 'mode')?.mode ?? world.mode
 
+  const [guide, setGuide] = useState(false)
+  const [clearance, setClearance] = useState<number | null>(null)
+  const [autoStep, setAutoStep] = useState(false)
+
+  function startDemo() {
+    setPage('City')
+    onSelect(0)
+    setSpeed(1)
+    setDir('W')
+    setClearance(null)
+    setAutoStep(false)
+    setSession(restart())
+    setGuide(true)
+    remainder.current = 0
+    setRunning(true)
+  }
+  function stopDemo() {
+    setGuide(false)
+    setAutoStep(false)
+    setSpeed(1)
+  }
+  const currentChapter = chapter(tick)
+  const phase = world.junctions[0].control.phase
+  useEffect(() => {
+    if (!guide) return
+    if (currentChapter === 2 && clearance === null && phase % 3 === 1) {
+      setClearance(tick)
+      setRunning(false)
+      setAutoStep(true)
+    }
+    if (currentChapter === 3 && tick === 45) setSpeed(2)
+    if (tick >= 125) {
+      setRunning(false)
+      setGuide(false)
+      setSpeed(1)
+    }
+  }, [guide, tick, currentChapter, phase, clearance])
+
+  useEffect(() => {
+    if (!autoStep || clearance === null) return
+    if (tick >= clearance + 3) {
+      setAutoStep(false)
+      setSession((before) => advance(demoEvents(before)))
+      setRunning(true)
+      return
+    }
+    const id = window.setTimeout(
+      () => {
+        if (document.hidden) {
+          setAutoStep(false)
+          return
+        }
+        setSession((before) => advance(demoEvents(before)))
+        remainder.current = 0
+      },
+      tick === clearance ? 3000 : 1400,
+    )
+    return () => clearTimeout(id)
+  }, [autoStep, tick, clearance])
+
   useEffect(() => {
     if (!running) return
     let frame = 0,
@@ -64,7 +127,7 @@ export function App() {
         if (slice.ticks)
           setSession((before) => {
             let after = before
-            for (let t = 0; t < slice.ticks; t++) after = advance(after)
+            for (let t = 0; t < slice.ticks; t++) after = advance(guide ? demoEvents(after) : after)
             return after
           })
       }
@@ -77,22 +140,25 @@ export function App() {
       cancelAnimationFrame(frame)
       document.removeEventListener('visibilitychange', resetTime)
     }
-  }, [running, speed])
+  }, [running, speed, guide])
 
   function toggle() {
+    setAutoStep(false)
     if (!running) {
-      setSession(advance)
+      setSession((before) => advance(guide ? demoEvents(before) : before))
       remainder.current = 0
     }
     setRunning(!running)
   }
   function singleStep() {
+    setAutoStep(false)
     setRunning(false)
     remainder.current = 0
-    setSession(advance)
+    setSession((before) => advance(guide ? demoEvents(before) : before))
   }
   function reset(preset: Preset = world.preset, run = false) {
     remainder.current = 0
+    if (guide) stopDemo()
     setRunning(run)
     setSession(restart(preset, mode, definition))
   }
@@ -127,6 +193,10 @@ export function App() {
           ))}
         </nav>
         <div className="tools">
+          <button className="tour" onClick={guide ? stopDemo : startDemo}>
+            <CirclePlay />
+            {guide ? 'End demo' : 'Guided demo'}
+          </button>
           <button
             className="icon help"
             title="Quick guide"
@@ -178,6 +248,22 @@ export function App() {
           />
         </div>
       </div>
+      {guide && (
+        <aside className="guide">
+          <CirclePlay />
+          <strong>
+            {currentChapter + 1}/6 · {chapters[currentChapter][0]}
+          </strong>
+          <span>
+            {autoStep
+              ? 'Paused for clearance. Stepping through the next three clock edges.'
+              : chapters[currentChapter][1]}
+          </span>
+          <button className="text-btn" onClick={stopDemo}>
+            End demo <X />
+          </button>
+        </aside>
+      )}
       {pending.length > 0 && (
         <div className="notice">
           {pending.length} {pending.length === 1 ? 'change' : 'changes'} queued for tick {tick + 1}
