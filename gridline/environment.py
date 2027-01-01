@@ -6,6 +6,7 @@ from html import escape
 from .circuit import word
 from .city import traffic
 from .plant import MAPS
+from .scenes import scene
 from .widgets import button, el, html, icon, menu
 
 
@@ -30,6 +31,9 @@ def layout(desk):
     desk.actions.clear()
     desk.heading.content = icon("building-2") + name
     with desk.actions:
+        if desk.plant.machine:
+            for cmd in desk.plant.machine.buttons:
+                button(cmd, partial(desk.trigger, cmd))
         if name in ("Priority", "Intersection"):
             for cmd in ("Cars N", "Cars W", "Amb N", "Amb W"):
                 button(cmd, partial(desk.trigger, cmd))
@@ -39,6 +43,8 @@ def update(desk):
     plant = desk.plant
     if not desk.env.visible:
         return
+    if plant.machine:
+        desk.stage.content = scene(plant.machine, min(0.55, 0.8 / desk.d.hz))
     w = plant.world
     if w:
         c = w.junctions[0].c

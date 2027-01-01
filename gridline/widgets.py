@@ -55,6 +55,8 @@ def menu(name, options, selected, callback, symbol=""):
 
         with ui.menu().classes("popup-list"):
             for key, text in options.items():
+                if key == name == selected:
+                    continue
                 ui.menu_item(text, on_click=partial(choose, key))
         show(selected)
     return show

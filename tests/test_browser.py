@@ -357,3 +357,17 @@ def test_road_lab(page):
     click(page, "Amb W")
     click(page, "Step")
     expect(page.locator(".io-read")).to_contain_text("Priority EW 1")
+
+
+def test_machines(page):
+    click(page, "Circuit Studio")
+    for name, action, status in [
+        ("Parking garage", "Arrival", "Entry detected"),
+        ("Elevator dispatch", "L4", "Ascending"),
+        ("Railway gate", "Dispatch train", "Protected crossing"),
+    ]:
+        option(page, "Examples", name)
+        click(page, action)
+        click(page, "Step")
+        expect(page.locator(".io-read")).to_contain_text(status)
+        expect(page.locator(".plant-art")).to_be_visible()

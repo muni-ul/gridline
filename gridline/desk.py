@@ -49,7 +49,7 @@ class Desk:
                 button("", partial(self.undo, True), "rotate-ccw", "icon redo", "Redo")
                 menu(
                     "Examples",
-                    {k: k for k in ["Examples", *EXAMPLES]},
+                    {"Examples": "Examples", **{k: k for k in EXAMPLES}},
                     "Examples",
                     self.example,
                     "workflow",
@@ -187,7 +187,6 @@ class Desk:
 
     def trigger(self, key):
         self.plant.trigger(key)
-        self.plant.sync()
         self.render()
         ui.notify(key + " queued", timeout=900)
 

@@ -79,3 +79,7 @@ Both signal views use the same bounded event history. Added binary and bus trace
 ## Map circuit grants and ambulance requests into guarded city traffic
 
 The lab uses an isolated instance of the four-junction network. Registered outputs are sampled once per rising edge at J-01. Verified clearance timing, conflict latching, invalid mappings, ambulance release and split view. Renamed the view toggle to avoid a collision with the Split bus component. All 17 selected checks passed including browser regressions.
+
+## Drive a parking garage, lift and railway with editable circuits
+
+Implemented physical limits, pulse-based capacity accounting, four-floor request storage, priority dispatch and crossing protection. The width checker caught a one-bit comparator wired to a two-bit floor word. Fixed the example and verified all 21 focused checks. Eight additional checks passed after the menu and garage animation review.

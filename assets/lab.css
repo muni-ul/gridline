@@ -71,3 +71,5 @@
 .io-read div{flex-basis:100%;color:var(--amber)}
 .io-read b{color:var(--green)}
 @media(max-width:830px){.lab-grid.divided{display:flex;flex-direction:column}.divided .drawing,.divided .env{min-height:410px}}
+
+.plant-art{width:100%;height:100%;position:absolute;inset:0}.io-read span{background:#192638;border-radius:5px;padding:4px 7px}.lab .env{overflow:auto}.env-actions button{flex-grow:1}

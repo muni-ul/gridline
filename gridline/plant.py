@@ -3,6 +3,7 @@
 from dataclasses import replace
 
 from .controller import evaluate_controller
+from .machines import MACHINES
 from .network import Event, reset, sample, step
 
 # Sensor and actuator names map to unsigned word widths.
@@ -16,6 +17,7 @@ ROAD = {
     "EW green": 1,
 }
 MAPS = {
+    **{name: (m.inputs, m.outputs) for name, m in MACHINES.items()},
     "Bench": ({}, {}),
     "Intersection": (ROAD, {"Grant NS": 1, "Grant EW": 1}),
     "Priority": (ROAD, {"Priority NS": 1, "Priority EW": 1}),
@@ -29,12 +31,15 @@ class Plant:
         self.message = ""
         self.events = []
         self.sent = {}
+        self.machine = MACHINES[self.name]() if self.name in MACHINES else None
         self.world = None
         if self.name in ("Intersection", "Priority"):
             self.world = reset()
         self.sync()
 
     def sync(self):
+        if self.machine:
+            self.e.sensors = self.machine.sensors()
         if self.world:
             w = self.world
             i = next(sample(w.vehicles, w.junctions, w.tick, {}))
@@ -68,6 +73,9 @@ class Plant:
         return signals
 
     def trigger(self, key):
+        if self.machine:
+            self.machine.trigger(key)
+            self.sync()
         if self.world:
             self.events.append(
                 Event(
@@ -128,6 +136,10 @@ class Plant:
         if not self.e.level or self.name == "Bench":
             return
         self.sent = self.commands()
+        if self.machine:
+            self.message = self.machine.tick(self.sent)
+            if None in self.sent.values():
+                self.message = "Missing, duplicate or unknown command · " + self.message
         if self.world:
             self.world, _ = step(self.world, self.events, control=self.road)
             self.events.clear()

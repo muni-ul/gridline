@@ -43,3 +43,53 @@ def test_dispatch():
     cycle(p, 90)
     assert p.world.metrics.emergencies[0][-1]
     assert p.commands()["Priority EW"] == 0
+
+
+def test_garage():
+    from gridline.examples import garage
+
+    p = Plant(Engine(garage()))
+    for _ in range(10):
+        p.trigger("Arrival")
+    cycle(p, 12)
+    assert p.machine.parked == 8 and p.machine.waiting == 2
+    assert p.machine.segments == 127 and not p.machine.permit
+    for _ in range(5):
+        p.trigger("Departure")
+    cycle(p, 9)
+    assert p.machine.parked == 5 and p.machine.segments == 91
+
+
+def test_lift():
+    from gridline.examples import elevator
+
+    p = Plant(Engine(elevator()))
+    p.trigger("L2")
+    p.trigger("L4")
+    served = []
+    for _ in range(12):
+        cycle(p)
+        m = p.machine
+        if m.open:
+            served.append(m.floor)
+        assert not (m.open and m.floor != m.last)
+    assert served == [3, 1] and not p.e.issues
+
+
+def test_rail():
+    from gridline.examples import railway
+
+    p = Plant(Engine(railway()))
+    cycle(p)
+    p.trigger("Dispatch train")
+    for _ in range(20):
+        cycle(p)
+        m = p.machine
+        if 4 <= m.train <= 8:
+            assert not m.car and m.gate == 2 and m.light
+    assert m.passed == 2 and m.gate == 0
+    p.e.design.wires.pop()
+    p = Plant(Engine(p.e.design))
+    p.trigger("Dispatch train")
+    cycle(p, 8)
+    assert p.machine.train == 3

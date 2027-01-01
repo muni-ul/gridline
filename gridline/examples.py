@@ -110,3 +110,70 @@ def priority():
 
 
 EXAMPLES.update({"Traffic sequencer": intersection, "Emergency selector": priority})
+
+
+def garage():
+    b = Builder("Garage")
+    enter = b.sensor("Entry pulse", 80, 80)
+    leave = b.sensor("Exit pulse", 80, 210)
+    enable = b.node("OR", 300, 80, {"A": enter, "B": leave})
+    rst = b.node("LOW", 300, 300)
+    clk = b.node("Clock", 300, 420)
+    q = (
+        b.node(
+            "Up/down",
+            510,
+            210,
+            {"EN": enable, "DOWN": leave, "RST": rst, "CLK": clk},
+            width=4,
+            label="Occupied",
+        )
+        + ".Q"
+    )
+    limit = b.node("Bus", 510, 420, width=4, value=8, label="Capacity")
+    comp = b.node("Compare", 720, 320, {"A": q, "B": limit}, width=4)
+    display = b.node("BCD7", 720, 90, {"A": q})
+    b.output("Segments", 940, 90, display, 7)
+    b.output("Permit", 940, 320, comp + ".LT")
+    b.d.probes = [enter + ".Y", leave + ".Y", q, comp + ".LT"]
+    return b.d
+
+
+def elevator():
+    b = Builder("Elevator")
+    calls = b.sensor("Calls", 80, 60, 4)
+    served = b.sensor("Served", 80, 300, 4)
+    mask = b.node("NOT", 270, 300, {"A": served}, width=4)
+    en = b.node("HIGH", 430, 410)
+    rst = b.node("LOW", 430, 520)
+    clk = b.node("Clock", 430, 630)
+    register = b.node(
+        "Register", 640, 300, {"EN": en, "RST": rst, "CLK": clk}, width=4, label="Requests"
+    )
+    hold = b.node("AND", 420, 200, {"A": register + ".Q", "B": mask}, width=4)
+    data = b.node("OR", 630, 80, {"A": hold, "B": calls}, width=4)
+    b.d.link(data + ".Y", register + ".D")
+    priority = b.node("Priority4", 850, 200, {"A": register + ".Q"})
+    floor = b.sensor("Floor", 850, 460, 2)
+    cmp = b.node("Compare", 1050, 380, {"A": floor, "B": priority}, width=2)
+    for y, pin, ch in [(130, "LT", "Up"), (360, "EQ", "Open"), (590, "GT", "Down")]:
+        gate = b.node("AND", 1260, y, {"A": priority + ".V", "B": cmp + "." + pin})
+        b.output(ch, 1460, y, gate)
+    b.d.probes = [calls + ".Y", register + ".Q", priority + ".Y", floor + ".Y"]
+    return b.d
+
+
+def railway():
+    b = Builder("Railway")
+    approaching = b.sensor("Approach", 80, 90)
+    busy = b.sensor("Track busy", 80, 270)
+    danger = b.node("OR", 320, 180, {"A": approaching, "B": busy})
+    switch = b.node("Switch", 320, 360, label="Manual hold")
+    lower = b.node("OR", 570, 220, {"A": danger, "B": switch})
+    b.output("Lower", 780, 120, lower)
+    b.output("Warning", 780, 330, lower)
+    b.d.probes = [approaching + ".Y", busy + ".Y", switch + ".Y", lower + ".Y"]
+    return b.d
+
+
+EXAMPLES.update({"Parking garage": garage, "Elevator dispatch": elevator, "Railway gate": railway})
