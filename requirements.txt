@@ -1,1 +1,2 @@
+# Shared local and hosted runtime. Test tools are in requirements-dev.txt.
 nicegui==4.2.0

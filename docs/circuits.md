@@ -17,7 +17,7 @@
 | Select | Click a body or wire. Shift-click or Ctrl-click additional bodies. Escape clears selection and cancels a wire. |
 | Transform | Drag the selection, press R to rotate, D to duplicate with internal wires or Delete to remove. Snap uses 20 drawing units. |
 | Navigate | Drag empty space to pan. Scroll for zoom or click the percentage to fit. Use Z and Y for undo and redo. |
-| Store | Save and Load use one local slot at `~/.gridline/circuit.json`. Export and Import support independent portable designs. Clear can be undone. |
+| Store | Hosted saves last for the page session. Desktop Save and Load use one local slot at `~/.gridline/circuit.json`. Export and Import support independent portable designs. Clear can be undone. |
 | Connect a plant | Select an environment. In Edit, add Sensor or Actuator, then choose **Map terminal** in the inspector. The mapping sets the word width. Use Split view to watch the plant. |
 | Inspect | The inspector explains each selected function. Pin and state tables cover up to nine variable bits. Circuit truth tables accept up to eight variable switch, button or bus bits. Equations cover direct gate networks. |
 

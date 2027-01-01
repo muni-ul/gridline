@@ -91,3 +91,7 @@ Verified all starter, solution and disconnected variants, including a T flip-flo
 ## Polish interactive wiring and document verified circuit workflows
 
 Completed the ten-stage Circuit Studio expansion. Reviewed desktop and narrow layouts, separated long wire runs, added drag-to-connect previews and pin explanations, and hardened file validation. Chromium constructed a physical railway override from a blank design and verified the closed-gate sensor. The final local run passed 97 tests in 82.73 s including 17 Chromium cases and both hardware simulations. Ruff check, format check and pip check passed. See docs/circuits.md and docs/verification.md for operating limits, measured 47-component timings and reproduction steps.
+
+## Prepare isolated Gridline sessions for a free Render web service
+
+Added the Render Blueprint, health route, explicit asset list, browser ownership checks and temporary per-page online saves. Local disk persistence remains available in desktop mode. Reused 8,794 bytes of vehicle definitions per overlay update, reduced reconnect history, limited idle playback and queued benchmark work. The Render schema validated. Hosted pytest passed 98 cases including 18 browser checks, followed by the separate middleware policy test and two desktop save checks. Ruff and pip check passed. Visually reviewed the hosted app at 1440 × 900. See docs/render.md for initial setup and the public URL checklist.

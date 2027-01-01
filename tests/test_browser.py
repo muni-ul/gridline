@@ -15,7 +15,7 @@ pytestmark = pytest.mark.browser
 
 
 @pytest.fixture(scope="module")
-def site(tmp_path_factory):
+def site(tmp_path_factory, request):
     root = Path(__file__).resolve().parents[1]
     tmp = tmp_path_factory.mktemp("gridline")
     with socket.socket() as sock:
@@ -23,12 +23,15 @@ def site(tmp_path_factory):
         port = sock.getsockname()[1]
     url = f"http://127.0.0.1:{port}"
     logfile = tmp / "server.log"
+    hosted = getattr(request, "param", os.getenv("GRIDLINE_TEST_HOSTED") == "1")
+    args = ["--hosted"] if hosted else ["--no-browser", "--port", str(port)]
     with logfile.open("w", encoding="utf-8") as output:
         proc = subprocess.Popen(
-            [sys.executable, "main.py", "--no-browser", "--port", str(port)],
+            [sys.executable, "main.py", *args],
             cwd=root,
             env={
                 **os.environ,
+                "PORT": str(port) if hosted else "",
                 "NICEGUI_SCREEN_TEST_PORT": str(port),
                 "GRIDLINE_HOME": str(tmp),
                 "PYTHONUTF8": "1",
@@ -39,7 +42,8 @@ def site(tmp_path_factory):
         try:
             for _ in range(150):
                 try:
-                    with urlopen(url + "/assets/gridline.svg", timeout=1):
+                    with urlopen(url + "/healthz", timeout=1) as response:
+                        assert response.read() == b"ok"
                         break
                 except OSError:
                     if proc.poll() is not None:
@@ -52,6 +56,8 @@ def site(tmp_path_factory):
         finally:
             proc.terminate()
             proc.wait(timeout=15)
+    if hosted:
+        assert not list(tmp.glob("*.json"))
     log = logfile.read_text(encoding="utf-8")
     # Windows may report socket shutdown twice when a test browser closes.
     for trace in log.split("Traceback (most recent call last):")[1:]:
@@ -459,3 +465,63 @@ def test_build_mapped_gate(page):
     click(page, "Step")
     click(page, "Step")
     expect(page.locator(".io-read")).to_contain_text("Gate down 1")
+
+
+@pytest.mark.parametrize("site", [True], indirect=True)
+def test_hosted_sessions(site):
+    browser, url = site
+    first = browser.new_page()
+    second = browser.new_page()
+    errors = []
+    for visitor in (first, second):
+        visitor.set_default_timeout(10000)
+        visitor.on("pageerror", lambda e: errors.append(str(e)))
+        result = visitor.goto(url)
+        assert "no-store" in result.headers["cache-control"]
+        click(visitor, "Reset")
+    click(first, "Step")
+    expect(first.get_by_label("Simulation clock")).to_have_text("00:00:01")
+    expect(second.get_by_label("Simulation clock")).to_have_text("00:00:00")
+    for visitor in (first, second):
+        click(visitor, "Circuit Studio")
+    click(first, "Clear")
+    click(first, "Switch")
+    click(first, "Save")
+    expect(first.get_by_text("Circuit saved", exact=False)).to_be_visible()
+    click(second, "Load")
+    expect(second.get_by_text("No valid saved circuit")).to_be_visible()
+    expect(second.locator(".drawing h2")).to_contain_text("10 parts")
+    click(second, "Save")
+    expect(second.get_by_text("Circuit saved", exact=False)).to_be_visible()
+    click(first, "Clear")
+    click(first, "Load")
+    expect(first.locator(".drawing h2")).to_contain_text("1 parts")
+    for visitor in (first, second):
+        click(visitor, "FSM Studio")
+    first.get_by_label("Phase name", exact=True).fill("Visitor one")
+    expect(first.locator("table")).to_contain_text("Visitor one")
+    click(first, "Save")
+    expect(first.locator(".studio-info")).to_contain_text("Saved for this page")
+    click(second, "Load")
+    expect(second.locator(".studio-info")).to_contain_text("No saved controller")
+    click(second, "Save")
+    click(first, "Reference")
+    expect(first.locator(".studio-info")).to_contain_text("Reference restored")
+    click(first, "Load")
+    expect(first.get_by_label("Phase name", exact=True)).to_have_value("Visitor one")
+    first.reload()
+    click(first, "Circuit Studio")
+    click(first, "Load")
+    expect(first.get_by_text("No valid saved circuit")).to_be_visible()
+    for path in (
+        "/main.py",
+        "/assets/controller.json",
+        "/assets/other.txt",
+        "/circuit.json",
+        "/render.yaml",
+        "/assets/icons.json",
+    ):
+        assert first.request.get(url + path).status == 404
+    for visitor in (first, second):
+        visitor.context.close()
+    assert not errors

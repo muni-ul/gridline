@@ -377,11 +377,11 @@ def sprites():
     return "".join(result) + "</defs>"
 
 
-def traffic(world, selected=0, duration=0, fraction=0):
+def traffic(world, selected=0, duration=0, fraction=0, *, inline=True):
     """Interpolate only the eleven positions already recorded by the solver."""
     out = [
         f'<svg class="traffic" viewBox="{VIEW}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">',
-        sprites(),
+        sprites() if inline else "",
     ]
     add = out.append
     for road in {v.route for v in (*world.vehicles, *world.pending) if v.ambulance}:

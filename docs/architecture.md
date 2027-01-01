@@ -4,6 +4,10 @@
 
 VS Code launches [main.py](../main.py), which binds NiceGUI to the loopback interface. Each browser connection owns a [session](../gridline/session.py). The simulator uses Python callbacks and declarative markup. Fonts, icons and scenery are local. No account or external data service is required.
 
+## Hosted runtime
+
+The [Render deployment](render.md) uses the same dashboard, simulation and presentation code. The hosted request guard binds browser connections and uploads to the page owner, limits upload bodies and marks HTML as private and non-cacheable. Each dashboard owns its clock, editors and temporary saves. No server-side preset file is consulted in hosted mode. The comparison queue controls access to CPU time without sharing results. See [hosting tests](../tests/test_hosting.py) and the two-visitor browser trial in [test_browser.py](../tests/test_browser.py).
+
 ## Time and state
 
 The scheduler converts monotonic nanoseconds into one-second edges using an integer accumulator. Speed changes the wall time per edge. Simulation functions never read the clock. Each published world carries the registered lamps, the sampled inputs and ten positions plus the starting position for every moving car. SVG interpolates only between those positions. Pausing shows the authoritative end-of-step state.

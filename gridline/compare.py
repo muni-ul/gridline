@@ -1,5 +1,6 @@
 """Compare controller behavior on a single shared, immutable arrival schedule."""
 
+import asyncio
 from functools import partial
 
 from nicegui import run, ui
@@ -17,6 +18,9 @@ from .experiment import (
 )
 from .network import PRESETS
 from .widgets import button, el, html, icon, menu, popup
+
+# Keep long benchmark batches from competing with the simulation loop.
+BENCHMARK_SLOT = asyncio.Semaphore(1)
 
 MEASURES = {
     "completed": "Completed trips",
@@ -145,7 +149,10 @@ class Compare:
         try:
             for k, seed in enumerate(seeds, 1):
                 self.message.content = f"Running pair {k} of {len(seeds)} · {PRESETS[preset]} · seed {seed} · {horizon} s"
-                trial = await run.io_bound(run_experiment, preset, seed, horizon, d)
+                async with BENCHMARK_SLOT:
+                    if self.result.is_deleted:
+                        return
+                    trial = await run.io_bound(run_experiment, preset, seed, horizon, d)
                 if self.result.is_deleted or trial is None:
                     return
                 self.results.append(trial)
@@ -194,7 +201,7 @@ class Compare:
                                     "header",
                                 )
                                 with el("mini"):
-                                    html(traffic(trial.world, None), "mini-scene")
+                                    html(traffic(trial.world, None, inline=False), "mini-scene")
                                 html(
                                     f"<b>{trial.summary['completed']} completed</b> · {trial.summary['unfinished']} unfinished",
                                     "map-foot",

@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: gridline
+    runtime: python
+    plan: free
+    branch: main
+    buildCommand: python -m pip install --no-cache-dir -r requirements.txt
+    startCommand: python main.py --hosted
+    healthCheckPath: /healthz
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.14.2"
+      - key: PYTHONUNBUFFERED
+        value: "1"

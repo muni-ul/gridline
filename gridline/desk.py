@@ -202,7 +202,7 @@ class Desk:
     def guide(self):
         popup(
             "Circuit Studio",
-            "<p>Drag a part from the library or click to add. Click a switch to toggle. Press and hold a Button. Connect an output circle to an input circle. Select a wire to remove it.</p><p>Drag empty space to pan. Scroll to zoom. Shift-click for multiple selection. Use R to rotate, D to duplicate, Delete to remove, Z and Y to undo and redo. Escape cancels wiring. Click the zoom percentage to fit.</p><p>Mint means high, slate means low and amber X marks an unknown signal. Save stores one local design. Export creates a portable JSON file.</p>",
+            "<p>Drag a part from the library or click to add. Click a switch to toggle. Press and hold a Button. Connect an output circle to an input circle. Select a wire to remove it.</p><p>Drag empty space to pan. Scroll to zoom. Shift-click for multiple selection. Use R to rotate, D to duplicate, Delete to remove, Z and Y to undo and redo. Escape cancels wiring. Click the zoom percentage to fit.</p><p>Mint means high, slate means low and amber X marks an unknown signal. Save stores one design. For online sessions, export before refreshing. Export creates a portable JSON file.</p>",
         )
 
     def catalog(self, query):
@@ -718,6 +718,10 @@ class Desk:
 
     def save(self):
         try:
+            if self.dash.hosted:
+                self.dash.saves["circuit"] = self.d.dump()
+                ui.notify("Circuit saved for this page. Export before refreshing.")
+                return
             FILE.parent.mkdir(exist_ok=True, parents=True)
             FILE.write_text(self.d.dump(), encoding="utf8")
             ui.notify("Circuit saved")
@@ -726,7 +730,13 @@ class Desk:
 
     def load(self):
         try:
-            self.replace(Design.load(FILE.read_text(encoding="utf8")))
+            self.replace(
+                Design.load(
+                    self.dash.saves.get("circuit", "")
+                    if self.dash.hosted
+                    else FILE.read_text(encoding="utf8")
+                )
+            )
         except (ValueError, OSError):
             ui.notify("No valid saved circuit")
 

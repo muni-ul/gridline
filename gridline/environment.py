@@ -48,7 +48,7 @@ def update(desk):
     w = plant.world
     if w:
         c = w.junctions[0].c
-        desk.stage.content = f'<div class="live-network">{traffic(w, 0, 1 / desk.d.hz if desk.running else 0)}</div><div class="road-info">J-01 · NS {c.lamps[0]}　EW {c.lamps[1]} · {w.metrics.completed} trips</div>'
+        desk.stage.content = f'<div class="live-network">{traffic(w, 0, 1 / desk.d.hz if desk.running else 0, inline=False)}</div><div class="road-info">J-01 · NS {c.lamps[0]}　EW {c.lamps[1]} · {w.metrics.completed} trips</div>'
     sensors, outputs = MAPS[plant.name]
     missing = [key for key, value in plant.commands().items() if value is None]
     status = (

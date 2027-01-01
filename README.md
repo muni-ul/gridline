@@ -1,8 +1,12 @@
 # Gridline
 
-Gridline is a local Python and NiceGUI workbench for designing digital circuits and connecting them to a virtual city. Build a controller from gates and registers, inspect its logic at each clock edge and see the resulting vehicle, barrier or elevator movement.
+Gridline is a Python and NiceGUI workbench for designing digital circuits and connecting them to a virtual city. Build a controller from gates and registers, inspect its logic at each clock edge and see the resulting vehicle, barrier or elevator movement.
 
 ![Gridline city and live signals](docs/images/city.png)
+
+## Host a live demo
+
+[Deploy to Render](docs/render.md) using the included [Free web service Blueprint](render.yaml). Each hosted page has independent simulation state and temporary saves. Export designs before refreshing. Local VS Code sessions retain their file-based saves.
 
 ## Start in VS Code
 
@@ -37,7 +41,7 @@ Open **Circuit Studio**. Toggle A on the editable full adder and follow the chan
 
 Start **Guided demo** or select **Reset** to begin at tick zero. The opening view has already simulated 28 seconds at seed 24. **Step** advances a single edge and ten 100 ms movement updates. Choose an approach and select **Traffic** for five more cars or **Ambulance** for a priority request. Changes made while paused wait for the next clock edge.
 
-The two directions must pass through yellow and all-red clearance. Try **Fault → Conflicting greens** to see the raw proposal and effective lamps diverge. **Recover** schedules a return through clearance. In **FSM Studio**, change the all-red timer to 3 seconds, apply the controller and step through reset. A saved controller lives at `~/.gridline/controller.json`. The [example](docs/examples/controller.json) demonstrates an ordered hold rule.
+The two directions must pass through yellow and all-red clearance. Try **Fault → Conflicting greens** to see the raw proposal and effective lamps diverge. **Recover** schedules a return through clearance. In **FSM Studio**, change the all-red timer to 3 seconds, apply the controller and step through reset. A locally saved controller lives at `~/.gridline/controller.json`. The [example](docs/examples/controller.json) demonstrates an ordered hold rule.
 
 ## Inspect the design
 

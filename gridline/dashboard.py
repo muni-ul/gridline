@@ -6,7 +6,7 @@ from time import perf_counter_ns
 from nicegui import ui
 
 from .analyzer import Analyzer
-from .city import project, traffic
+from .city import project, sprites, traffic
 from .compare import Compare
 from .controller import reference
 from .desk import Desk
@@ -40,7 +40,9 @@ VIEWS = {
 
 
 class Dashboard:
-    def __init__(self):
+    def __init__(self, *, hosted=False):
+        self.hosted = hosted
+        self.saves = {}
         self.s = Session(28)
         self.selected = 0
         self.direction = "W"
@@ -54,7 +56,14 @@ class Dashboard:
         self.nav = {}
         self.speeds = {}
         self.client = ui.context.client
-        with el("app"):
+        self.last_activity = perf_counter_ns()
+        with el("app") as shell:
+            if hosted:
+                for event in ("pointerdown", "keydown", "wheel"):
+                    shell.on(event, self.touch, args=[], throttle=1)
+            html(
+                f'<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">{sprites()}</svg>'
+            )
             with el("mast"):
                 html(
                     '<img alt="" width="32" height="32" src="/assets/gridline.svg">Gridline',
@@ -90,9 +99,13 @@ class Dashboard:
         self.ready = False
         self.client.on_connect(self.connect)
         ui.on("visibilitychange", self.hide, args=[])
-        ui.timer(0.035, self.pulse)
+        ui.timer(0.05 if hosted else 0.035, self.pulse)
+
+    def touch(self):
+        self.last_activity = perf_counter_ns()
 
     def connect(self):
+        self.touch()
         self.ready = True
         self.last = perf_counter_ns()
 
@@ -169,7 +182,14 @@ class Dashboard:
             self.last = perf_counter_ns()
             return
         now = perf_counter_ns()
-        elapsed = now - self.last
+        if (
+            self.hosted
+            and now - self.last_activity > 300_000_000_000
+            and (self.running or self.desk.running or self.auto_steps)
+        ):
+            self.hide()
+            ui.notify("Paused after five minutes of inactivity. Select Run to resume.")
+        elapsed = min(now - self.last, 2_000_000_000) if self.hosted else now - self.last
         self.last = now
         if self.page == "Circuit Studio":
             self.desk.pulse(elapsed)
@@ -363,7 +383,7 @@ class Dashboard:
             if key != last[0]:
                 fraction = self.s.clock.remainder / 2_000_000_000
                 self.layer.content = traffic(
-                    w, j.id, 1 / self.speed if self.running else 0, fraction
+                    w, j.id, 1 / self.speed if self.running else 0, fraction, inline=False
                 )
                 last[0] = key
             for k, site in enumerate(sites):

@@ -118,8 +118,12 @@ class Studio:
 
     def store(self):
         try:
-            save(self.draft)
-            self.notice = "Saved on this computer in ~/.gridline/controller.json."
+            if self.dash.hosted:
+                self.dash.saves["controller"] = json.dumps(self.draft, allow_nan=False)
+                self.notice = "Saved for this page. Download JSON before refreshing."
+            else:
+                save(self.draft)
+                self.notice = "Saved on this computer in ~/.gridline/controller.json."
         except (OSError, ValueError):
             self.notice = "Unable to save. Check validation and local file permissions."
         self.update()
@@ -127,10 +131,15 @@ class Studio:
     def load(self):
         try:
             self.replace(
-                read(PRESET.read_text(encoding="utf-8")), "Loaded into the editor. Apply to run it."
+                read(
+                    self.dash.saves.get("controller", "")
+                    if self.dash.hosted
+                    else PRESET.read_text(encoding="utf-8")
+                ),
+                "Loaded into the editor. Apply to run it.",
             )
         except (OSError, ValueError, RecursionError):
-            self.notice = "No valid local preset found. The active controller is unchanged."
+            self.notice = "No saved controller found. The active controller is unchanged."
             self.update()
 
     def upload(self):
