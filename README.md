@@ -1,6 +1,6 @@
 # Gridline
 
-Gridline is a local electrical engineering workbench built with Python and NiceGUI. Four synchronous controllers run a fictional road network. Select a crossing and follow a request from its queue detector through the phase register and safety interlock to the moving cars.
+Gridline is a local Python and NiceGUI workbench for designing digital circuits and connecting them to a virtual city. Build a controller from gates and registers, inspect its logic at each clock edge and see the resulting vehicle, barrier or elevator movement.
 
 ![Gridline city and live signals](docs/images/city.png)
 
@@ -21,7 +21,19 @@ Choose **Python → Select Interpreter** from the Command Palette and select `.v
 
 On macOS or Linux use `python3 -m venv .venv` and replace the executable above with `.venv/bin/python`. If the port is occupied, use `main.py --port 8081`. Use `--no-browser` for a headless launch. Runtime dependencies are listed in [requirements.txt](requirements.txt). The framework serves its own browser assets locally.
 
-## First experiment
+## Build a circuit
+
+Open **Circuit Studio**. Toggle A on the editable full adder and follow the changing wires into the sum and carry LEDs. For a physical demonstration, select **Examples → Parking garage**, click **Arrival** and step twice. The first edge admits the vehicle. The next captures its sensor pulse and updates the seven-segment display.
+
+![Live garage counter and seven-segment decoder](docs/images/garage.png)
+
+- **50 component types** cover logic, arithmetic, routing, memory, clocks, sensors, displays and actuator outputs.
+- **Five environments** include guarded intersection control, emergency priority, a parking garage, four-floor dispatch and railway protection.
+- **Seven challenges** supply starter terminals, test vectors or physical trials, hints, editable solutions and live demonstrations.
+
+[Editor guide and simulation semantics](docs/circuits.md) · [Elevator](docs/images/lift.png) · [Railway](docs/images/rail.png)
+
+## Explore traffic control
 
 Start **Guided demo** or select **Reset** to begin at tick zero. The opening view has already simulated 28 seconds at seed 24. **Step** advances a single edge and ten 100 ms movement updates. Choose an approach and select **Traffic** for five more cars or **Ambulance** for a priority request. Changes made while paused wait for the next clock edge.
 
@@ -32,6 +44,7 @@ The two directions must pass through yellow and all-red clearance. Try **Fault �
 | Workspace | Experiment |
 | --- | --- |
 | City | Select any junction, change the control policy, replay inputs or run the 100-vehicle load case. |
+| Circuit Studio | Start from a blank canvas or an example. Map a circuit to sensors and actuators, inspect its timing and save the design as JSON. |
 | FSM Studio | Edit phase codes, timers and ordered predicates. Trace the live register and export the design with a self-checking hardware testbench. |
 | Logic Analyzer | Inspect a retained clock edge. Compare raw and protected outputs, export the trace or reopen a recorded CSV. |
 | Compare | Run a paired experiment or a five-seed batch. Inspect history, final queues and the complete CSV or JSON report. |

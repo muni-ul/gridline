@@ -35,7 +35,10 @@ def route(a, b):
     x, y = a
     u, v = b
     if u >= x + 24:
-        mid = (x + u) / 2
+        spread = min(18, (u - x - 24) / 3)
+        mid = round((x + u) / 2 + spread * ((int(y) // 12) % 5 - 2) / 2)
+        if u - x > 250 and abs(y - v) > 120:
+            mid = u - 26
         return [a, (mid, y), (mid, v), b]
     mid = min(y, v) - 56 if abs(y - v) < 60 else (y + v) / 2
     return [a, (x + 16, y), (x + 16, mid), (u - 16, mid), (u - 16, v), b]
@@ -95,7 +98,9 @@ def symbol(p, v):
         return (
             f'<text y="5" fill="{color(v)}" style="font-size:{min(16, 122 / len(s))}px">{s}</text>'
         )
-    return f'<text y="4" fill="#e6eefa">{escape(k)}</text>'
+    return (
+        f'<text y="4" fill="#e6eefa" style="font-size:{min(13, 82 / len(k))}px">{escape(k)}</text>'
+    )
 
 
 def draw(view):
@@ -119,6 +124,9 @@ def draw(view):
         )
         if a in view.changed:
             out.append(f'<path class="pulse-wire" d="{path}" stroke="#fff" fill="none"/>')
+    if view.preview and view.source in xy:
+        line = "M" + " L".join(f"{x} {y}" for x, y in route(xy[view.source], view.preview))
+        out.append(f'<path d="{line}" stroke="#7daeff" stroke-dasharray="5 5" fill="none"/>')
     for key, p in d.nodes.items():
         h = height(p)
         sel = key in view.selected
@@ -139,7 +147,7 @@ def draw(view):
                 if view.source == pin:
                     out.append(f'<circle cx="{side * 64}" cy="{y}" r="11" fill="#438aff"/>')
                 out.append(
-                    f'<path d="M{side * 54} {y}h{side * 10}" stroke="{color(val)}"/><circle data-pin="{pin}" cx="{side * 64}" cy="{y}" r="5" fill="#101722" stroke="{color(val)}"/><text x="{side * 68}" y="{y - 9}" class="pin-value" fill="{color(val)}">{text if width <= 4 else f"[{width}]"}</text>'
+                    f'<path d="M{side * 54} {y}h{side * 10}" stroke="{color(val)}"/><circle data-pin="{pin}" cx="{side * 64}" cy="{y}" r="5" fill="#101722" stroke="{color(val)}"/><text x="{side * 68}" y="{y - 9}" class="pin-value" style="font-size:{min(12, 72 / width)}px" fill="{color(val)}">{text}</text>'
                 )
                 if len(bank) > 1 or name not in ("A", "Y"):
                     out.append(

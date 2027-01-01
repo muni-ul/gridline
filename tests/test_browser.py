@@ -387,3 +387,75 @@ def test_challenge(page):
     click(page, "Next vector")
     click(page, "End challenge")
     expect(page.locator(".challenge")).not_to_be_visible()
+
+
+def test_schematic_drag_and_layout(page):
+    click(page, "Circuit Studio")
+    for width, height in [(1440, 900), (1280, 720), (1024, 768), (390, 844)]:
+        page.set_viewport_size({"width": width, "height": height})
+        page.wait_for_timeout(450)
+        for selector in (".sheet", ".attributes", ".lab-bottom", ".library", ".lab-tools"):
+            box = page.locator(selector).bounding_box()
+            assert box and box["x"] >= 0 and box["x"] + box["width"] <= width + 1
+    page.set_viewport_size({"width": 1440, "height": 900})
+    click(page, "Clear")
+    expect(page.locator(".drawing h2")).to_contain_text("0 parts")
+    click(page, "Switch")
+    click(page, "LED")
+    page.wait_for_timeout(400)
+
+    def position(pin):
+        box = page.locator(f'[data-pin="{pin}"]').bounding_box()
+        return box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+
+    a = position("U1.Y")
+    b = position("U2.A")
+    page.mouse.move(*a)
+    page.mouse.down()
+    page.mouse.move(*b, steps=5)
+    page.mouse.up()
+    expect(page.locator(".lab-status")).to_contain_text("Circuit valid")
+    page.mouse.move(a[0] - 70, a[1])
+    page.mouse.down()
+    page.mouse.move(a[0] - 110, a[1] + 70, steps=5)
+    page.mouse.up()
+    page.wait_for_timeout(350)
+    after = position("U1.Y")
+    assert after[1] - a[1] > 45
+    sheet = page.locator(".sheet").bounding_box()
+    page.mouse.move(sheet["x"] + 40, sheet["y"] + 40)
+    page.mouse.down()
+    page.mouse.move(sheet["x"] + 95, sheet["y"] + 40, steps=4)
+    page.mouse.up()
+    page.wait_for_timeout(350)
+    assert position("U1.Y")[0] - after[0] > 40
+    click(page, "Truth table")
+    expect(page.locator(".dialog-content table")).to_contain_text("U2.A")
+
+
+def test_build_mapped_gate(page):
+    click(page, "Circuit Studio")
+    click(page, "Clear")
+    option(page, "Environment", "Railway")
+    click(page, "Edit")
+    click(page, "Switch")
+    for j, name in enumerate(("Lower", "Warning"), 2):
+        click(page, "Actuator")
+        expect(page.locator(".attributes")).to_contain_text(f"U{j}")
+        option(page, "Map terminal", name + " · 1b")
+        expect(btn(page, "Map terminal")).to_contain_text(name)
+        page.wait_for_timeout(300)
+        hit(page, "pin", "U1.Y")
+        expect(page.locator(".lab-status")).to_contain_text("choose an input")
+        hit(page, "pin", f"U{j}.A")
+        expect(page.locator(".drawing h2")).to_contain_text(f"{j - 1} wires")
+    click(page, "Split view")
+    click(page, "Dispatch train")
+    click(page, "Step")
+    expect(page.locator(".io-read")).to_contain_text("Unsafe command")
+    page.wait_for_timeout(350)
+    hit(page, "part", "U1")
+    expect(page.locator(".io-read")).to_contain_text("Lower 1")
+    click(page, "Step")
+    click(page, "Step")
+    expect(page.locator(".io-read")).to_contain_text("Gate down 1")

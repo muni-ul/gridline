@@ -84,6 +84,13 @@ class Design:
                     or pin.split(".")[0] not in d.nodes
                 ):
                     raise ValueError
+            outputs = {k + "." + n for k, p in d.nodes.items() for n in ports(p)[1]}
+            inputs = {k + "." + n for k, p in d.nodes.items() for n in ports(p)[0]}
+            if (
+                any(a not in outputs or b not in inputs for a, b in d.wires)
+                or not set(d.probes) <= inputs | outputs
+            ):
+                raise ValueError
             d.wires = [tuple(w) for w in d.wires]
             return d
         except (TypeError, AttributeError, RecursionError, KeyError, ValueError) as e:

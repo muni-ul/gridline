@@ -203,3 +203,63 @@ def successor(p, i, q):
     return (q + (-1 if k == "Up/down" and i["DOWN"] else 1)) % (
         p.modulus if k == "Mod-N" else 1 << p.width
     )
+
+
+def explain(p):
+    k = p.kind
+    hints = {
+        "Switch": "Click to invert the source bit.",
+        "Button": "High only while pressed.",
+        "Clock": "Square wave at the rate selected above. Step advances two half-cycles.",
+        "Sensor": "Choose a mapped input from the active environment.",
+        "Actuator": "Send a word to the selected physical channel on each rising edge.",
+        "Register": "All D bits are captured together.",
+        "Shift": "Shift toward the MSB and insert D into bit zero.",
+        "Counter": "Increment modulo two raised to the word width.",
+        "Up/down": "Count up when DOWN is low and down when it is high.",
+        "Mod-N": "Count from zero to N minus one, then wrap.",
+        "SR latch": "Set or reset while asserted. Both high is forbidden.",
+        "D latch": "Transparent while enabled. Reset dominates.",
+        "T FF": "Toggle on T. Hold when T is low.",
+        "D FF": "Copy D into Q on the selected edge.",
+        "JK FF": "J sets, K clears and both asserted toggle.",
+        "SR FF": "S sets, R clears and both asserted produce X.",
+        "Compare": "Unsigned comparison, with LT, EQ and GT flags.",
+        "BCD7": "Decimal to abcdefg. Blank for inputs 10 through 15.",
+        "Split": "Break a word into bits. B0 is least significant.",
+        "Join": "Pack bits into a word. B0 is least significant.",
+        "Traffic light": "Bits 2, 1 and 0 light red, yellow and green.",
+        "Seven segment": "Active high abcdefg, with a in bit six.",
+        "Probe": "Adds its input to the analyzer automatically.",
+        "LED": "Illuminates on HIGH. Amber means unknown.",
+        "Bus": "Set an unsigned word in binary.",
+        "Display": "Shows the input word in binary.",
+        "HIGH": "All bits driven high.",
+        "LOW": "All bits driven low.",
+    }
+    if k in hints:
+        return hints[k] + (
+            " EN enables capture. Synchronous RST dominates."
+            if memory(p) and not k.endswith("latch")
+            else ""
+        )
+    for prefix, hint in [
+        ("Mux", "Select D[S] and forward it to Y."),
+        ("Demux", "Send A to output S. Other words are zero."),
+        ("Decoder", "When enabled assert only output A."),
+        ("Priority", "Encode the highest active bit. V means at least one bit is set."),
+        ("Encoder", "One-hot input required. V indicates a valid code."),
+    ]:
+        if k.startswith(prefix):
+            return hint
+    if k.endswith("adder"):
+        return "Add input bits. C is the high bit, Sum is the low bit."
+    return {
+        "AND": "Each bit is high only when both inputs are high.",
+        "OR": "Each bit is high when either input is high.",
+        "NOT": "Invert each input bit.",
+        "XOR": "High for unequal bits.",
+        "XNOR": "High for equal bits.",
+        "NAND": "Invert the conjunction of corresponding bits.",
+        "NOR": "High when both corresponding bits are low.",
+    }[k]

@@ -12,7 +12,7 @@ from . import environment
 from .challenge_panel import Coach
 from .circuit import Design, Engine, word
 from .examples import EXAMPLES, adder
-from .parts import KINDS, memory, ports
+from .parts import KINDS, explain, memory, ports
 from .plant import MAPS, Plant
 from .schematic import color, draw, glyph, height, pins, route
 from .scope import component_table, truth, waveform
@@ -35,6 +35,7 @@ class Desk:
         self.plant = Plant(self.engine)
         self.past, self.future = [], []
         self.selected = {"U4"}
+        self.preview = None
         self.wire = self.source = self.drag = None
         self.changed = set()
         self.width, self.height = 900, 490
@@ -49,7 +50,7 @@ class Desk:
                 self.controls()
                 button("", partial(self.undo, False), "rotate-ccw", "icon", "Undo")
                 button("", partial(self.undo, True), "rotate-ccw", "icon redo", "Redo")
-                menu(
+                self.example_label = menu(
                     "Examples",
                     {"Examples": "Examples", **{k: k for k in EXAMPLES}},
                     "Examples",
@@ -207,7 +208,8 @@ class Desk:
     def catalog(self, query):
         self.shelf.clear()
         with self.shelf:
-            for group, names in KINDS.items():
+            for group in ("Sources", "Logic", "Routing", "Arithmetic", "Sequential", "Outputs"):
+                names = KINDS[group]
                 found = [k for k in names if (query or "").lower() in (group + " " + k).lower()]
                 if not found:
                     continue
@@ -292,6 +294,7 @@ class Desk:
     def render(self):
         self.paint()
         e = self.engine
+        widths = e.ins | e.outs
         self.time.content = f"Cycle {e.cycle} · CLK {e.level}"
         self.time.props('aria-label="Circuit clock"')
         self.prediction.content = "".join(
@@ -313,7 +316,7 @@ class Desk:
             msg = f"{self.source} → choose an input"
         self.status.content = f'<span style="color:{color(None if e.issues else 1)}">{msg}</span><span>● HIGH　<span style="color:#91add2">● LOW</span>　<span style="color:#ffbe63">● X</span></span>'
         self.readout.content = "".join(
-            f'<div>{pin}<b style="color:{color(v)}">{word(v, (e.ins | e.outs)[pin])}</b></div>'
+            f'<div>{pin}<b style="color:{color(v)}">{word(v, widths[pin])}</b></div>'
             for pin, v in e.values.items()
             if pin.split(".")[0] in self.selected
         )
@@ -339,6 +342,7 @@ class Desk:
         if record:
             self.remember()
         self.d = d
+        self.example_label("Examples")
         self.show_scene = True
         self.selected = set()
         self.fit()
@@ -349,6 +353,7 @@ class Desk:
         self.pause()
         if self.d.hz in (0.25, 0.5, 1, 2, 4, 8, 10):
             self.rate(self.d.hz)
+        self.preview = None
         self.wire = self.source = self.drag = None
         self.engine = Engine(self.d)
         self.plant = Plant(self.engine)
@@ -359,6 +364,7 @@ class Desk:
     def example(self, name):
         if name in EXAMPLES:
             self.replace(EXAMPLES[name]())
+            self.example_label(name)
 
     def add(self, kind, point=None):
         if len(self.d.nodes) >= 160:
@@ -488,6 +494,10 @@ class Desk:
         self.render()
 
     def move(self, e):
+        if self.source and e.args.get("buttons"):
+            self.preview = self.point(e)
+            self.paint()
+            return
         if not self.drag:
             return
         k, x, y, old, moved, multi = self.drag
@@ -507,6 +517,20 @@ class Desk:
         self.paint()
 
     def up(self, e):
+        if self.source:
+            self.preview = None
+            x, y = self.point(e)
+            for pin, (a, b) in pins(self.d).items():
+                if (
+                    pin in self.engine.ins
+                    and (x - a) ** 2 + (y - b) ** 2 <= 144
+                    and len(self.d.wires) < 1024
+                ):
+                    self.remember()
+                    self.d.link(self.source, pin)
+                    self.rebuild()
+                    return
+            self.paint()
         if not self.drag:
             return
         self.move(e)
@@ -516,6 +540,9 @@ class Desk:
         self.leave()
 
     def leave(self):
+        if self.preview:
+            self.preview = None
+            self.paint()
         self.drag = None
         for p in self.d.nodes.values():
             if p.kind == "Button" and p.value:
@@ -535,12 +562,21 @@ class Desk:
 
     def property(self, k, field, value):
         p = self.d.nodes[k]
+        if field == "label" and not value.isprintable():
+            return ui.notify("Use printable characters")
         if getattr(p, field) == value:
             return
         self.remember()
         setattr(p, field, value)
+        if field == "label":
+            self.coach.invalidate()
+            self.render()
+            return
         if field == "width":
             p.value %= 1 << p.width
+            valid = pins(self.d)
+            self.d.wires = [w for w in self.d.wires if all(t in valid for t in w)]
+            self.d.probes = [t for t in self.d.probes if t in valid]
             if p.kind == "Mod-N":
                 p.modulus = min(p.modulus, 1 << p.width)
         self.rebuild()
@@ -563,6 +599,7 @@ class Desk:
                     k = next(iter(self.selected))
                     p = self.d.nodes[k]
                     html(f"{k} · {escape(p.kind)}", "lab-label")
+                    html(explain(p), "lab-info component-hint")
                     name = ui.input("Label", value=p.label).props("dense outlined maxlength=32")
                     name.on(
                         "change",
@@ -580,6 +617,7 @@ class Desk:
                             val = field.value
                             if not val or set(val) - set("01") or len(val) > p.width:
                                 return ui.notify("Use up to one bit per bus line")
+                            self.remember()
                             self.input(p, int(val, 2))
 
                         button("Set word", change)
@@ -664,6 +702,7 @@ class Desk:
             return
         k = e.key.name.lower()
         if k == "escape":
+            self.preview = None
             self.source = self.wire = None
             self.selected = set()
             self.inspect()

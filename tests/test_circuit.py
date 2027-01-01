@@ -43,3 +43,29 @@ def test_large_reverse_chain():
         d.link(f"U{n + 2}.Y", f"U{n + 1}.A")
     d.add("HIGH")
     assert Engine(d).values["U1.Y"] == 1
+
+
+def test_all_components_with_unknown_inputs():
+    from gridline.parts import KINDS, explain
+    from gridline.scope import component_table
+
+    for kind in sum(KINDS.values(), []):
+        d = Design()
+        k = d.add(kind, width=4 if kind == "Mod-N" else 1)
+        e = Engine(Design.load(d.dump()))
+        e.step()
+        assert explain(d.nodes[k]) and component_table(d.nodes[k])
+        if e.ins:
+            assert e.errors
+
+
+def test_broken_import():
+    for data in [
+        "null",
+        "[]",
+        '{"nodes":{"U1":{"kind":"Switch","value":5}}}',
+        '{"hz":3}',
+        '{"nodes":{"U1":{"kind":"NOT"}},"probes":["U1.Ghost"]}',
+    ]:
+        with pytest.raises(ValueError):
+            Design.load(data)

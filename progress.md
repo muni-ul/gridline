@@ -87,3 +87,7 @@ Implemented physical limits, pulse-based capacity accounting, four-floor request
 ## Grade seven circuit challenges against simulated reference behavior
 
 Verified all starter, solution and disconnected variants, including a T flip-flop decade, decoder tree, seven-segment gate network and machinery trials. Fixed initial challenge panel ordering discovered during browser testing. All 16 focused checks passed, including the live multiplexer walkthrough.
+
+## Polish interactive wiring and document verified circuit workflows
+
+Completed the ten-stage Circuit Studio expansion. Reviewed desktop and narrow layouts, separated long wire runs, added drag-to-connect previews and pin explanations, and hardened file validation. Chromium constructed a physical railway override from a blank design and verified the closed-gate sensor. The final local run passed 97 tests in 82.73 s including 17 Chromium cases and both hardware simulations. Ruff check, format check and pip check passed. See docs/circuits.md and docs/verification.md for operating limits, measured 47-component timings and reproduction steps.

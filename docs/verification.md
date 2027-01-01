@@ -53,3 +53,22 @@ for _ in range(300):
 
 print(median(times), quantiles(times, n=20)[18], max(times))
 ```
+
+## Circuit Studio expansion
+
+The [Python graph tests](../tests/test_circuit.py) exercise a reverse-ordered chain of 121 parts, explicit unknowns, loops, conflicting drivers, invalid widths and malformed imports. Every component is instantiated without any external drivers to check diagnostics and inspector safety. [Library tests](../tests/test_parts.py) cover logic, arithmetic, routing, encoding and display words. [Storage tests](../tests/test_clock.py) check simultaneous capture, both edge polarities and register behavior.
+
+[Physical tests](../tests/test_plant.py) check conflicting grants, timed clearance, emergency service, capacity, request ordering and railway protection. [Challenge tests](../tests/test_challenges.py) check the starter, a valid design after JSON round-trip and a deliberately disconnected variant for each task. [Signal tests](../tests/test_scope.py) compare generated tables, expressions and recording output.
+
+Chromium coverage includes operation at 1440×900, 1280×720, 1024×768 and 390×844. The editor tests use actual pointer actions, drag and drop, keyboard deletion, zoomed pin selection, panning, grouped edits, JSON download and import, cursor views and physical actions. A blank-sheet exercise builds a railway override by mapping two actuators to a switch. It verifies the unsafe-command indication before toggling the switch and checking the closed-gate sensor.
+
+### Schematic measurements
+
+Run `python -m gridline.profile_circuit` with the project interpreter. The worked segment driver has 47 components and 94 wires. The local Windows run evaluated 512 changes and checked every output word against the decimal digit codes, including blank outputs above nine.
+
+| Operation | Median | 95th percentile |
+| --- | ---: | ---: |
+| Settle the graph and record a sample | 1.048 ms | 3.160 ms |
+| Generate schematic SVG in Python | 6.379 ms | 13.739 ms |
+
+These measurements exclude transfer, browser drawing, full UI refreshes and physical simulation. They describe one workload and are independent of the city frame measurements above.

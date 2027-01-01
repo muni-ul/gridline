@@ -23,3 +23,11 @@ An ambulance raises separate requests at both gates on its lane. Each request re
 [City art](../gridline/city.py) and physics share road centres. Python projects buildings, sidewalks, trees, a fountain and road markings into an orthographic view. The static cache is a PNG rendered from that SVG. The live overlay includes the selected junction, lamps and vehicle paths. The event log retains 150 entries and each controller retains 600 samples. Traffic counters accumulate over the session.
 
 [Controller semantics, safety, timing, logic equations and rule grammar](controller.md)
+
+## Circuit workspace
+
+The [editor](../gridline/desk.py) belongs to the local dashboard session. It retains the design when leaving the workspace and stops the circuit clock. NiceGUI handles pointer, drag, resize and keyboard events. [Schematic geometry](../gridline/schematic.py) determines both SVG placement and hit testing. The animation layers consume actual before and after states.
+
+[Design and Engine](../gridline/circuit.py) compile typed connections into an evaluation order. [Part definitions](../gridline/parts.py) implement bit functions and state transitions. [Inspection tools](../gridline/scope.py) read bounded history or evaluate a copy. The [challenge checker](../gridline/challenges.py) runs on independent fixtures and leaves the live design untouched.
+
+[Plant](../gridline/plant.py) binds named sensors and actuators to the same graph. Each physical update follows a rising edge and feeds its new measurements back to the circuit. Road experiments instantiate the existing network with a guarded J-01 control callback. Other intersections continue their ordinary controller steps. The other [physical models](../gridline/machines.py) implement discrete counts, travel limits and crossing interlocks independently of the [drawings](../gridline/scenes.py).

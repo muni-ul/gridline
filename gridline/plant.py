@@ -35,6 +35,8 @@ class Plant:
         self.world = None
         if self.name in ("Intersection", "Priority"):
             self.world = reset()
+        if self.name != "Bench":
+            e.history.clear()
         self.sync()
 
     def sync(self):

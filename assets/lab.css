@@ -82,3 +82,15 @@
 .dialog-content .lab-info{margin-bottom:10px}
 .lab-tools button{font-size:12px}
 .lab-tools{gap:6px}
+
+.lab .component-hint{font-size:12px;padding:8px 10px;border-radius:7px;border:1px solid #253750;background:#101e30}
+.lab-tools .challenge-btn{background:#182b49;border-color:#2d5083}
+.lab .attributes .lab-label{margin:1px 0;color:#90bafe}
+.lab .part{min-height:32px}
+.lab-tools button{height:33px}
+.lab-tools .text-btn{padding:0 3px}
+.lab-tools .icon{width:30px}
+.lab .scope-tools{margin-top:-6px}
+@media(min-width:1151px) and (max-width:1480px){.lab-tools button:not(.icon){padding-inline:7px}.lab-tools button{gap:4px}.lab-tools button svg{width:14px}}
+@media(min-width:941px) and (max-width:1020px){.mast nav svg{display:none}}
+@media(max-width:400px){nav button{font-size:11px;padding-inline:3px}}

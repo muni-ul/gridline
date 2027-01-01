@@ -50,7 +50,11 @@ def update(desk):
         c = w.junctions[0].c
         desk.stage.content = f'<div class="live-network">{traffic(w, 0, 1 / desk.d.hz if desk.running else 0)}</div><div class="road-info">J-01 · NS {c.lamps[0]}　EW {c.lamps[1]} · {w.metrics.completed} trips</div>'
     sensors, outputs = MAPS[plant.name]
-    desk.report.content = f"<div>{escape(plant.message)}</div>" + "".join(
+    missing = [key for key, value in plant.commands().items() if value is None]
+    status = (
+        ("Check mapping or unknown signal: " + ", ".join(missing)) if missing else plant.message
+    )
+    desk.report.content = f"<div>{escape(status)}</div>" + "".join(
         f"<span>{k} <b>{word(data.get(k), width)}</b></span>"
         for group, data in ((sensors, desk.engine.sensors), (outputs, plant.commands()))
         for k, width in group.items()
