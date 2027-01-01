@@ -55,3 +55,7 @@
 ## Guard paused time and junction selection across workspaces
 
 Audited the loopback NiceGUI shell, per-tab session, immutable network steps and analyzer. Baseline 899624a. Added a workspace regression before introducing a second clock. Ruff, pip check and python -m pytest -q passed with 64 cases including nine Chromium checks.
+
+## Compile typed pin graphs and propagate unknown signals
+
+Added a rendering-independent engine with validated JSON, explicit unknown words, graph ordering and diagnostics. Three engine cases including a reverse-ordered 121-part chain plus the Chromium workspace regression passed. Ruff passed.
