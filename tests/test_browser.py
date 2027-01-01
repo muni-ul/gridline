@@ -1,0 +1,193 @@
+"""Exercise the real loopback application using Chromium and Python only."""
+
+import os
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+from urllib.request import urlopen
+
+import pytest
+from playwright.sync_api import expect, sync_playwright
+
+pytestmark = pytest.mark.browser
+
+
+@pytest.fixture(scope="module")
+def site(tmp_path_factory):
+    root = Path(__file__).resolve().parents[1]
+    tmp = tmp_path_factory.mktemp("gridline")
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+    url = f"http://127.0.0.1:{port}"
+    logfile = tmp / "server.log"
+    with logfile.open("w", encoding="utf-8") as output:
+        proc = subprocess.Popen(
+            [sys.executable, "main.py", "--no-browser", "--port", str(port)],
+            cwd=root,
+            env={
+                **os.environ,
+                "NICEGUI_SCREEN_TEST_PORT": str(port),
+                "GRIDLINE_HOME": str(tmp),
+                "PYTHONUTF8": "1",
+            },
+            stdout=output,
+            stderr=output,
+        )
+        try:
+            for _ in range(150):
+                try:
+                    with urlopen(url + "/assets/gridline.svg", timeout=1):
+                        break
+                except OSError:
+                    if proc.poll() is not None:
+                        raise RuntimeError(logfile.read_text()) from None
+                    time.sleep(0.25)
+            with sync_playwright() as p:
+                browser = p.chromium.launch()
+                yield browser, url
+                browser.close()
+        finally:
+            proc.terminate()
+            proc.wait(timeout=15)
+    log = logfile.read_text(encoding="utf-8")
+    # Windows may report socket shutdown twice when a test browser closes.
+    for trace in log.split("Traceback (most recent call last):")[1:]:
+        assert (
+            "_call_connection_lost" in trace and "ConnectionResetError: [WinError 10054]" in trace
+        ), trace
+
+
+@pytest.fixture
+def page(site):
+    browser, url = site
+    page = browser.new_page(viewport={"width": 1440, "height": 900})
+    page.set_default_timeout(9000)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(url)
+    expect(btn(page, "Pause")).to_be_visible()
+    yield page
+    page.goto("about:blank")
+    page.close()
+    assert not errors
+
+
+def btn(page, name):
+    return page.get_by_role("button", name=name, exact=True)
+
+
+def click(page, name):
+    btn(page, name).click()
+
+
+def option(page, control, name):
+    click(page, control)
+    page.locator(".q-menu").get_by_text(name, exact=True).click()
+
+
+def test_time_and_actions(page):
+    clock = page.get_by_label("Simulation clock")
+    click(page, "Reset")
+    expect(clock).to_have_text("00:00:00")
+    page.wait_for_timeout(1150)
+    expect(clock).to_have_text("00:00:00")
+    btn(page, "Step").press("Enter")
+    expect(clock).to_have_text("00:00:01")
+    option(page, "Approach from", "North")
+    click(page, "Traffic")
+    btn(page, "Ambulance").press("Space")
+    click(page, "Step")
+    expect(clock).to_have_text("00:00:02")
+    expect(page.locator(".priority")).to_contain_text("Cancel priority")
+    click(page, "Fault")
+    click(page, "Conflicting greens")
+    click(page, "Step")
+    expect(page.locator(".fault-strip")).to_contain_text("raw NS/EW G/G")
+    click(page, "Recover")
+    click(page, "Step")
+    expect(page.locator(".reason")).to_contain_text("Recovery clearance")
+    click(page, "4×")
+    click(page, "Run")
+    expect(clock).not_to_have_text("00:00:04")
+    click(page, "Pause")
+    click(page, "Reset")
+    option(page, "Scenario", "Emergency")
+    expect(btn(page, "Pause")).to_be_visible()
+    expect(page.locator(".priority")).to_be_visible()
+
+
+@pytest.mark.parametrize("width,height", [(1440, 900), (1024, 768), (390, 844)])
+def test_layout(page, width, height):
+    page.set_viewport_size({"width": width, "height": height})
+    click(page, "Pause")
+    expect(btn(page, "Run")).to_be_visible()
+    for i in [2, 3, 4, 1]:
+        tag = f"J-0{i}"
+        click(page, "Select junction " + tag)
+        expect(page.get_by_label("Controller " + tag)).to_be_visible()
+        expect(page.get_by_label("Live trace " + tag)).to_be_visible()
+    for name in [
+        "Run",
+        "Step",
+        "Reset",
+        "Approach from",
+        "4×",
+        "Scenario",
+        "Zoom in",
+        "Traffic",
+        "Fault",
+    ]:
+        box = btn(page, name).bounding_box()
+        assert box and 0 <= box["x"] and box["x"] + box["width"] <= width + 1, (name, box)
+    if width == 1440:
+        assert page.locator(".app").bounding_box()["height"] <= height + 1
+    click(page, "Zoom in")
+    click(page, "Fit city")
+    click(page, "Guided demo")
+    expect(page.locator(".guide")).to_contain_text("Follow J-01")
+    click(page, "Reset")
+    expect(page.locator(".guide")).to_be_hidden()
+
+
+def test_studio(page):
+    click(page, "Reset")
+    click(page, "FSM Studio")
+    option(page, "EW lamp", "Green")
+    expect(page.get_by_role("alert")).to_contain_text("Conflicting greens")
+    expect(btn(page, "Apply controller")).to_be_disabled()
+    click(page, "Reference")
+    page.get_by_label("Phase name", exact=True).fill("North test")
+    page.get_by_label("All red", exact=True).fill("3")
+    click(page, "Save")
+    expect(page.locator(".studio-info")).to_contain_text("Saved")
+    click(page, "Reference")
+    click(page, "Load")
+    expect(page.get_by_label("Phase name", exact=True)).to_have_value("North test")
+    click(page, "Apply controller")
+    click(page, "City")
+    click(page, "Step")
+    expect(page.locator(".phase")).to_contain_text("All red")
+    click(page, "Step")
+    click(page, "Step")
+    expect(page.locator(".phase")).to_contain_text("North test")
+
+
+def test_interpolation(page):
+    expect(page.get_by_label("Simulation clock")).not_to_have_text("00:00:28")
+    click(page, "0.5×")
+    click(page, "Reset")
+    click(page, "Run")
+    expect(page.get_by_label("Simulation clock")).to_have_text("00:00:01")
+    car = page.locator(".car[style]").first
+    start = car.bounding_box()
+    for _ in range(10):
+        page.wait_for_timeout(100)
+        after = car.bounding_box()
+        if abs(start["x"] - after["x"]) + abs(start["y"] - after["y"]) > 1:
+            break
+    else:
+        pytest.fail("Vehicle did not advance between clock edges")
+    expect(page.get_by_label("Simulation clock")).to_have_text("00:00:01")

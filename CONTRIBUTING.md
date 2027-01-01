@@ -1,9 +1,17 @@
-# Contributing to Gridline
+# Development and verification
 
-Use Node 24 LTS and `npm ci`. Keep the npm lockfile in sync with dependency changes. Format TypeScript and CSS with `npm run format`.
+Use Python 3.14 and a virtual environment. Run these commands with that interpreter.
 
-- Keep the simulation pure, serializable and deterministic. Derive display state from snapshots. Browser timers must never enter the controller or alter demand.
-- Cover each change with a fixture or browser assertion. Include a failing case for safety changes. Reproduce experiments with the same input trace on both sides.
-- Keep the reference cycle, register codes and clearance constraints documented. Record observable behavior changes and remaining limitations in progress.md.
-- Run `npm run check`, then `npm run test:e2e` against the resulting build. Check keyboard access, reduced motion, a phone viewport and a wide desktop for UI changes.
-- Submit cohesive commits. Exclude generated output, private briefs, credentials and local configuration. Do not publish a deployment or change repository visibility as part of a code change.
+```sh
+python -m pip install -r requirements-dev.txt
+python -m playwright install chromium --only-shell
+python -m ruff check .
+python -m ruff format --check .
+python -m pytest -q
+```
+
+Use `python -m pytest -q -m "not browser"` for the fast suite. Browser tests start an isolated loopback instance with a temporary preset directory. They exercise the same entry point as F5. Linux hosts may also need browser libraries, installed by `python -m playwright install --with-deps chromium --only-shell`.
+
+Keep application logic in Python. Use NiceGUI events, native SVG and CSS. Keep demand, motion and controller decisions independent of wall time. Add deterministic regression tests for behavior changes, including safety failures. Preserve parity cases unless a documented model change explains the difference.
+
+Run `python -m gridline.artwork` to regenerate the backdrop after editing geometry. Check responsive layouts and keyboard access after interface changes. Record limitations and test evidence in progress.md. Keep private documents, local environments, credentials, test outputs and machine settings out of commits. Include licenses for third-party art and typography.

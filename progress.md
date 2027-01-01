@@ -24,3 +24,9 @@
 - Preserved the previous interface and in-progress studio in the backup/typescript-react branch. The Python core in `gridline/controller.py` and `gridline/network.py` coexists with the original application until the replacement passes browser checks.
 - Reproduced the original demand stream, six-state register, queued batches, guarded motion, priority corridor and measurements. `python -m pytest -q` passed 37 tests and Ruff passed. In two 600-second replays, every substep was checked for overlap, signal permission and conflicting occupancy. The 300-second seed 11 results matched for both modes in mixed and rush demand, including waits, pending demand and completions.
 - Next, port and verify the interactive views before changing the entry point.
+
+## Python migration · Local interactive application
+
+- Replaced the former frontend and toolchain after 48 Python checks passed. This includes six Chromium cases for interaction, three layouts, valid and invalid editor changes and real between-edge displacement. The initial input test exposed a pressed-state label offset. The motion test exposed inconsistent SVG animation startup on repeated navigation. Native CSS now uses every sampled position and has a reduced-motion fallback.
+- Added the NiceGUI entry point, Python session clock, studio and circuit, static artwork generator, animated overlay, controls, local profile script, VS Code launch settings and Python CI. Ruff and dependency checks passed. Setup is in README.md. No external data or credentials are required.
+- Next, expand the trace preview into a full analyzer and add paired measurement reports.

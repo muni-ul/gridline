@@ -1,0 +1,86 @@
+@font-face {font-family:"IBM Plex Mono";src:url('/assets/plex.woff2') format('woff2');font-weight:500;font-display:swap}
+body.body--dark,.q-page-container {background:var(--bg);color:#eef3ff;font:14px/1.2 Inter,system-ui,sans-serif}
+.nicegui-content {display:block;padding:0;gap:0}
+.contents {display:contents}
+.app h1,.app h2,.app h3,.dialog-content h2 {line-height:1.25}
+.app h2,.dialog-content h2{font-size:15px}
+.app .row{flex-wrap:nowrap}
+.app button,.dialog-content button{font-family:Inter,system-ui,sans-serif}
+.app .segmented button{font-family:var(--mono)}
+.app .primary svg{fill:currentColor}
+.popup-list.q-menu{border-radius:10px;border:1px solid #33445d;color:white;background:#172230;padding:4px;box-shadow:0 10px 36px #02071388}
+.popup-list .q-item{border-radius:6px;min-height:36px;font-size:13px}
+.dropdown svg:last-child{height:14px;width:14px;color:#a5b2c5}
+.dropdown svg:first-child{margin-right:3px}
+.scenario .dropdown{min-width:177px}
+.scenario .dropdown svg:last-child{margin-left:auto}
+.injection .dropdown{background:#202c3e}
+.inspector .dropdown{height:30px;font-size:12px;padding:0 10px}
+.reverse{flex-direction:row-reverse}
+.map-canvas{container-type:size;overflow:hidden;isolation:isolate;flex-grow:1;background:#162334;user-select:none}
+.scene{width:min(216.216cqw,323.232cqh);aspect-ratio:1600/1080;position:absolute;top:50%;left:50%;background:url('/assets/district.png') center/100% 100% no-repeat;transform-origin:center}
+.motion-layer,.motion-layer>svg{display:block;width:100%;height:100%;position:absolute;inset:0;pointer-events:none;stroke-width:1}
+.motion-layer::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 44% 34%,transparent 45%,#0511246b)}
+.scene .city-site{position:absolute;transform:translate(-110%,-205%);font:500 12px var(--mono);padding:0 8px;height:24px;background:#0a1424ee;border:1px solid #71849b;border-radius:5px;color:white;box-shadow:0 2px 6px #0610228a}
+.city-site[aria-pressed="true"],.city-site:hover:not(:disabled){background:#246fed;border-color:#79baff;box-shadow:0 0 0 3px #459aff38,0 2px 10px #061022cc}
+.camera{position:absolute;right:14px;bottom:14px;display:grid;background:#101b2cf2;border:1px solid #495970;border-radius:8px;overflow:hidden}
+.camera button{border-radius:0;background:transparent;border:0}
+.camera button+button{border-top:1px solid #334258}
+.inspector{position:relative}
+.inspector .fault-strip{padding-right:92px;min-height:60px}
+.recover{position:absolute;top:92px;right:26px}
+.panel.dialog-content{max-height:80vh;overflow:auto;width:min(92vw,570px);padding:22px}
+.dialog-content h3{font-size:14px;line-height:1.25}
+.dialog-content .entry span{overflow-wrap:anywhere}
+.replay{margin-left:-10px}
+.app:has(.guide:not(.hidden)) .workspace{height:max(714px,calc(100dvh - 216px))}
+@media(max-width:940px){.scenario .dropdown{min-width:0}.replay{display:none}.app:has(.guide:not(.hidden)) .workspace{height:auto}.scene .city-site{transform:translate(-90%,-155%)}}
+@media(max-width:780px){.app .map-canvas{flex:none;height:clamp(330px,80vw,480px)}.scenario .dropdown{font-size:12px}.app .replay{display:inline-flex;grid-row:2;grid-column:1;justify-self:end;margin:0 2px 0 0}.scenario{grid-column:2}.scenario .dropdown svg:first-child{display:none}.app .notice{bottom:8px}.tools .tour{font-size:12px}}
+@media(max-width:540px){.camera{right:8px;top:8px;bottom:auto}.scene .city-site{transform:translate(-100%,-157%);height:21px;padding:0 5px;font-size:11px}.signal{transform:scale(1.5)}.priority{font-size:11px;left:7px;top:4px;height:24px}.app .injection button{font-size:11.5px;padding:0 6px;gap:4px}.injection{left:6px;bottom:5px}.app .toolbar{grid-template-columns:1fr 130px}.scenario .dropdown{padding:0 7px}}
+@media(max-width:365px){.app .replay{display:none}.app .toolbar{grid-template-columns:1fr auto}.injection button:last-child{font-size:0}}
+@media(prefers-reduced-motion:reduce){.motion-layer animateTransform{display:none}.scene{transition:none}}
+
+@keyframes drive{
+ 0%{transform:translateX(var(--p0))}
+ 10%{transform:translateX(var(--p1))}
+ 20%{transform:translateX(var(--p2))}
+ 30%{transform:translateX(var(--p3))}
+ 40%{transform:translateX(var(--p4))}
+ 50%{transform:translateX(var(--p5))}
+ 60%{transform:translateX(var(--p6))}
+ 70%{transform:translateX(var(--p7))}
+ 80%{transform:translateX(var(--p8))}
+ 90%{transform:translateX(var(--p9))}
+ 100%{transform:translateX(var(--p10))}
+}
+@media(max-width:940px){.injection button span.contents{display:contents}}
+@media(max-width:780px){.toolbar .segmented{grid-column:1}.toolbar .replay{grid-row:2;grid-column:1;justify-self:end}.toolbar .scenario{grid-column:2;grid-row:2}.toolbar .clock{grid-column:2;grid-row:1}}
+@media(max-width:365px){.injection button:last-child{font-size:0!important}}
+
+.studio .q-field input,.q-field input{background:transparent;color:#ecf2ff;height:auto;border:0;border-radius:0;font-size:13px;padding:17px 0 0}
+.app .q-field__control{background:#0e1520;border-radius:6px}
+.app .q-field__label{color:var(--muted);font-size:13px}
+.studio-layout .q-field{display:block;min-width:0}
+.fields>.q-field,.timers>.q-field{align-self:end}
+.fields .dropdown,.timers .dropdown,.rule .dropdown{padding:0 7px;font-size:12px;justify-content:space-between}
+.rule .q-field{flex:1}
+.rule .q-field input{font:500 12px var(--mono)}
+.rule .dropdown{max-width:100px}
+.property .fields,.property .timers{align-items:end}
+.feedback-error{font-size:13px}
+.studio .state-list b{max-width:44px}
+.wire b{white-space:nowrap}
+.app .studio-layout h3{font-size:14px}
+.app .diagram .node{height:64px}
+.app .node{white-space:normal}
+.app .node span{max-width:100%}
+.dialog-content code{font-family:var(--mono);color:var(--blue)}
+@media(max-width:540px){.rule .q-field{grid-column:span 4}.rule .dropdown{grid-column:2}.diagram .cycle{column-gap:18px}.fields .dropdown{max-width:100%}}
+
+.data-table table{min-width:670px}.data-table th:nth-child(3){min-width:70px}.data-table th:nth-child(5){min-width:110px}
+.app .q-field--outlined .q-field__control:before{border-color:#354258}
+.app h1{font-weight:630}
+
+.scene .city-site,.scene .city-site:active:not(:disabled){translate:-110% -205%;transform:none}
+@media(max-width:940px){.scene .city-site,.scene .city-site:active:not(:disabled){translate:-90% -155%}}
+@media(max-width:540px){.scene .city-site,.scene .city-site:active:not(:disabled){translate:-100% -157%}}

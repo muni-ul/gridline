@@ -1,13 +1,25 @@
-# Architecture decisions
+# Architecture
 
-## ADR 01 · Pure synchronous core
+## Local runtime
 
-The clock boundary lives in TypeScript. The UI consumes serializable samples. Inputs are sampled once per rising edge. The elapsed counter increments before evaluation and resets to zero on transition. Q holds the new code. D projects one edge ahead under the same sampled conditions. A change in input before that edge can change D.
+VS Code launches [main.py](../main.py), which binds NiceGUI to the loopback interface. Each browser connection owns a [session](../gridline/session.py). The simulator uses Python callbacks and declarative markup. Fonts, icons and scenery are local. No account or external data service is required.
 
-## ADR 02 · Registered lamps
+## Time and state
 
-One of six legal states determines the raw R/Y/G outputs. Both axes pass through clearance before a change of right of way. A separate safety interlock can veto an output. Numeric encodings are data so a graph, circuit and register can all use a single mapping.
+The scheduler converts monotonic nanoseconds into one-second edges using an integer accumulator. Speed changes the wall time per edge. Simulation functions never read the clock. Each published world carries the registered lamps, the sampled inputs and ten positions plus the starting position for every moving car. SVG interpolates only between those positions. Pausing shows the authoritative end-of-step state.
 
-## ADR 03 · Local delivery
+Reset creates new measurements, vehicles, controls and history. Replay starts from the initial mode and queues recorded manual events in sequence order. A time-indexed Mulberry32 stream generates the same background arrivals even if a different number of vehicles is admitted. The demand seed is independent of the random stream used by the scenery generator.
 
-Vite produces a relative-path static bundle. No application service, account or API key is needed. CI runs the same type, lint, unit, production and browser checks as development.
+## Geometry and capacity
+
+The [network](../gridline/network.py) defines eight one-way lanes on a 1000 × 700 coordinate plane. Two gates per lane connect four crossings. A vehicle travels from one edge of the network to its destination on the opposite edge. Its position is the front bumper distance from its origin. Cars are 22 units long and require a 30-unit front-to-front gap. The stop line sits 38 units before the centre. A crossing clears after the rear bumper passes the far line.
+
+On each substep a lane advances from front to back. Its leader, braking envelope, speed limit and the next blocked stop line limit each displacement. A driver needs a green lamp and receiving space for the entire vehicle. Each vehicle inside a gate reserves one downstream slot. Arrivals unable to enter stay in FIFO batches outside the network. A batch stores a count and the first reserved ID. It never silently loses vehicles.
+
+An ambulance raises separate requests at both gates on its lane. Each request releases when the vehicle clears that gate. Cancelling priority leaves the vehicle on the road. Queue and emergency inputs are sampled before motion, while network totals use post-motion values.
+
+## Display and history
+
+[City art](../gridline/city.py) and physics share road centres. Python projects buildings, sidewalks, trees, a fountain and road markings into an orthographic view. The static cache is a PNG rendered from that SVG. The live overlay includes the selected junction, lamps and vehicle paths. The event log retains 150 entries and each controller retains 600 samples. Traffic counters accumulate over the session.
+
+[Controller semantics, safety, timing, logic equations and rule grammar](controller.md)
