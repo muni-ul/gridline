@@ -1,0 +1,108 @@
+{
+  "reset": "S5",
+  "min": 6,
+  "max": 12,
+  "fixed": 10,
+  "yellow": 2,
+  "red": 1,
+  "states": [
+    {
+      "name": "NS green",
+      "id": "S0",
+      "bits": "000",
+      "outputs": {
+        "ns": "G",
+        "ew": "R"
+      },
+      "rules": [
+        {
+          "when": "elapsed < 8 && !emergency",
+          "to": "S0"
+        },
+        {
+          "when": "demand && opposing >= current",
+          "to": "S1"
+        }
+      ]
+    },
+    {
+      "name": "NS yellow",
+      "id": "S1",
+      "bits": "001",
+      "outputs": {
+        "ns": "Y",
+        "ew": "R"
+      },
+      "rules": [
+        {
+          "when": "elapsed >= yellow",
+          "to": "S2"
+        }
+      ]
+    },
+    {
+      "name": "All red",
+      "id": "S2",
+      "bits": "010",
+      "outputs": {
+        "ns": "R",
+        "ew": "R"
+      },
+      "rules": [
+        {
+          "when": "clear && elapsed >= red",
+          "to": "S3"
+        }
+      ]
+    },
+    {
+      "name": "EW green",
+      "id": "S3",
+      "bits": "011",
+      "outputs": {
+        "ns": "R",
+        "ew": "G"
+      },
+      "rules": [
+        {
+          "when": "emergency",
+          "to": "S4"
+        },
+        {
+          "when": "demand && opposing >= current",
+          "to": "S4"
+        }
+      ]
+    },
+    {
+      "name": "EW yellow",
+      "id": "S4",
+      "bits": "100",
+      "outputs": {
+        "ns": "R",
+        "ew": "Y"
+      },
+      "rules": [
+        {
+          "when": "elapsed >= yellow",
+          "to": "S5"
+        }
+      ]
+    },
+    {
+      "name": "All red",
+      "id": "S5",
+      "bits": "101",
+      "outputs": {
+        "ns": "R",
+        "ew": "R"
+      },
+      "rules": [
+        {
+          "when": "clear && elapsed >= red",
+          "to": "S0"
+        }
+      ]
+    }
+  ]
+}

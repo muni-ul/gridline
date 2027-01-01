@@ -8,3 +8,10 @@ playwright-report/
 .env*
 .DS_Store
 Gridline_Project_Specification*
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+gridline-results/
